@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Sitio público: la barbería actual es la del {slug} de la URL.
  * Slug inexistente → 404. Barbería suspendida → 404 por ahora
- * (la página "no disponible" llega con HU-04).
+ * (la página "no disponible" llega con HU-20).
  */
 class SetBarbershopFromSlug
 {

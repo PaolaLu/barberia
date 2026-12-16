@@ -28,6 +28,11 @@
 
     <main class="mx-auto max-w-5xl px-4 py-6">
         <h1 class="mb-4 text-2xl font-semibold">{{ $title }}</h1>
+
+        @if (session('status'))
+            <x-alert class="mb-4">{{ session('status') }}</x-alert>
+        @endif
+
         {{ $slot }}
     </main>
 </body>

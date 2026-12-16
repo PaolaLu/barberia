@@ -23,11 +23,14 @@ Dueños/as de barberías que hoy dan turnos por WhatsApp, por teléfono o en cua
 | 1 | Acceso por rol (dueño / barbero) | Cada barbero entra con su usuario y ve solo lo suyo; la configuración la manejás vos |
 | 1 | Recuperar contraseña por email | Si te olvidás la clave, la recuperás solo en un minuto, sin llamar a nadie |
 | 1 | Ingreso protegido | Bloqueo automático ante intentos repetidos de adivinar la contraseña |
+| 1 | Alta de barbería en un minuto | Te damos de alta con tu dirección web y tu color, y te llega un email para crear tu contraseña y empezar |
+| 1 | Cuenta en pausa sin perder nada | Si pausás el servicio, tus datos quedan guardados; al volver, todo sigue como lo dejaste |
 
 ## Pantallas clave para mostrar (capturas / escenas de video)
 | Pantalla | URL demo | Qué mostrar |
 |---|---|---|
 | Ingreso desde el celular | /login | Login simple, botones grandes |
+| Email de bienvenida | (email) | "Tu cuenta está lista" + botón "Crear mi contraseña" |
 
 ## Diferenciales
 - 

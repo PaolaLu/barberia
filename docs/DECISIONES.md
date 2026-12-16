@@ -31,6 +31,7 @@
 | D-22 | Nombre comercial | ⏳ Pendiente |
 | D-23 | Setup: español y logs sin paquetes | ✅ Aceptada |
 | D-24 | Barbería actual: falla cerrado y antes de resolver la URL | ✅ Aceptada |
+| D-25 | Invitación al dueño con el reset de Fortify + "Reenviar invitación" | ✅ Aceptada |
 
 ---
 
@@ -136,6 +137,14 @@
 - **Orden:** los dos middlewares corren antes de `SubstituteBindings` (prioridad en `bootstrap/app.php`). Si no, los modelos de la URL se buscarían sin saber la barbería.
 - **Tests:** `tests/Feature/BarbershopIsolationTest.php`.
 - **Pendiente:** los tests corren en SQLite en memoria; para probar el `lockForUpdate` real (HU-13) puede hacer falta MySQL.
+
+### D-25 — Invitación al dueño con el reset de Fortify (2026-12-16)
+- **Decisión:** al dar de alta una barbería (HU-03), el dueño se crea con una contraseña aleatoria y recibe un email de bienvenida (`OwnerWelcomeNotification`) con un token del broker de contraseñas de Fortify. El link abre la misma pantalla "Nueva contraseña" de "olvidé mi contraseña". Sin pantallas, tablas ni paquetes nuevos.
+- **Vencimiento:** el token vence a los **60 minutos** (igual que "olvidé mi contraseña"). No se alarga para no debilitar la recuperación de contraseña. Si vence, el superadmin toca **"Reenviar invitación"** en el listado (crear un token nuevo invalida el anterior) o el dueño usa "Olvidé mi contraseña".
+- **Invitación pendiente = `email_verified_at` vacío.** `ResetUserPassword` lo completa al definir la contraseña (usar el link prueba que el email es suyo). Así no hace falta una columna nueva. "Reenviar invitación" solo aparece y solo funciona mientras está vacío.
+- **Email sincrónico:** por ahora se manda en el mismo request (como el de Fortify). Pasarlo a la cola `database` cuando esté el cron (D-13).
+- **Slugs reservados:** lista única en `config/barberia.php` (`reserved_slugs`); la usa la validación del alta y la va a usar la ruta pública `/{slug}` (HU-20). Si el slug viene vacío se arma con el nombre y se le suma `-2`, `-3`… si ya existe o está reservado; si lo escribe el superadmin, se valida tal cual (repetido o reservado = error).
+- **Suspender / activar** (HU-04, en parte) es un `PATCH` que invierte `is_active`; el bloqueo de login ya existía (HU-02).
 ---
 
 ## Pendientes
