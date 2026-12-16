@@ -27,7 +27,7 @@ class DevSeeder extends Seeder
             ['name' => 'Barbería El Tano', 'primary_color' => '#C8102E', 'is_active' => true],
         );
 
-        Barbershop::updateOrCreate(
+        $suspended = Barbershop::updateOrCreate(
             ['slug' => 'barberia-suspendida'],
             ['name' => 'Barbería Suspendida', 'primary_color' => '#1F2937', 'is_active' => false],
         );
@@ -38,6 +38,7 @@ class DevSeeder extends Seeder
             ['superadmin@barberia.test', 'Super Admin', UserRole::Superadmin, null],
             ['dueno@barberia.test', 'Marcelo Gómez', UserRole::Owner, $active->id],
             ['barbero@barberia.test', 'Lucas Fernández', UserRole::Barber, $active->id],
+            ['suspendido@barberia.test', 'Jorge Ruiz', UserRole::Owner, $suspended->id],
         ];
 
         foreach ($users as [$email, $name, $role, $barbershopId]) {

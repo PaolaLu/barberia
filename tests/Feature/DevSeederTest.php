@@ -1,0 +1,71 @@
+<?php
+
+namespace Tests\Feature;
+
+use Database\Seeders\DevSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DevSeederTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function seedAsLocal(): void
+    {
+        // El seeder solo corre en local; después se vuelve a "testing"
+        // para que las requests de prueba funcionen igual que siempre.
+        $this->app['env'] = 'local';
+        $this->seed(DevSeeder::class);
+        $this->app['env'] = 'testing';
+    }
+
+    public function test_dev_users_can_log_in_with_password(): void
+    {
+        $this->seedAsLocal();
+
+        $cases = [
+            'superadmin@barberia.test' => route('admin.home'),
+            'dueno@barberia.test' => route('panel.home'),
+            'barbero@barberia.test' => route('panel.home'),
+        ];
+
+        foreach ($cases as $email => $home) {
+            $this->post('/login', ['email' => $email, 'password' => 'password'])
+                ->assertRedirect($home);
+
+            $this->assertAuthenticated();
+            $this->post('/logout');
+            $this->assertGuest();
+        }
+    }
+
+    public function test_owner_of_suspended_barbershop_is_blocked(): void
+    {
+        $this->seedAsLocal();
+
+        $this->from('/login')
+            ->post('/login', ['email' => 'suspendido@barberia.test', 'password' => 'password'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors(['email' => 'Tu cuenta está suspendida, contactanos']);
+
+        $this->assertGuest();
+    }
+
+    public function test_seeder_can_run_twice_without_duplicates(): void
+    {
+        $this->seedAsLocal();
+        $this->seedAsLocal();
+
+        $this->assertDatabaseCount('users', 4);
+        $this->assertDatabaseCount('barbershops', 2);
+    }
+
+    public function test_seeder_does_nothing_outside_local(): void
+    {
+        $this->app['env'] = 'production';
+        $this->app->make(DevSeeder::class)->run();
+        $this->app['env'] = 'testing';
+
+        $this->assertDatabaseCount('users', 0);
+    }
+}

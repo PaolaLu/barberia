@@ -40,6 +40,26 @@ class LoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_owner_is_not_sent_to_an_intended_url_outside_the_panel(): void
+    {
+        $user = User::factory()->owner()->create();
+
+        $this->get('/admin')->assertRedirect(route('login'));
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('panel.home'));
+    }
+
+    public function test_owner_returns_to_the_intended_panel_url(): void
+    {
+        $user = User::factory()->owner()->create();
+
+        $this->get(route('panel.settings'))->assertRedirect(route('login'));
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('panel.settings'));
+    }
+
     public function test_wrong_password_is_rejected(): void
     {
         $user = User::factory()->create();
