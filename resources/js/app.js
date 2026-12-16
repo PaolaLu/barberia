@@ -135,3 +135,45 @@ if (schedule) {
         refresh(day);
     });
 }
+
+// Bloqueos (HU-10): "Todo el día" oculta las horas; los motivos sugeridos completan el campo.
+document.querySelectorAll('[data-all-day]').forEach((checkbox) => {
+    const sync = () =>
+        checkbox.form.querySelectorAll('[data-time-field]').forEach((field) => {
+            field.hidden = checkbox.checked;
+        });
+
+    checkbox.addEventListener('change', sync);
+    sync();
+
+    // Si el inicio queda después del fin, el fin lo acompaña (fechas YYYY-MM-DD se comparan como texto).
+    const start = checkbox.form.querySelector('[name="start_date"]');
+    const end = checkbox.form.querySelector('[name="end_date"]');
+
+    start?.addEventListener('change', () => {
+        if (end && start.value && end.value < start.value) {
+            end.value = start.value;
+        }
+
+        if (end) {
+            end.min = start.value;
+        }
+    });
+});
+
+document.querySelectorAll('[data-reason]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const input = button.form.querySelector('[name="reason"]');
+        input.value = button.dataset.reason;
+        input.focus();
+    });
+});
+
+// Confirmación antes de acciones que no se deshacen (por ejemplo, borrar un bloqueo).
+document.addEventListener('submit', (event) => {
+    const message = event.target.dataset?.confirm;
+
+    if (message && !window.confirm(message)) {
+        event.preventDefault();
+    }
+});

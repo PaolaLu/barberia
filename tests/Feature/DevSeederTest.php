@@ -6,6 +6,7 @@ use App\Models\Barber;
 use App\Models\BarberSchedule;
 use App\Models\Barbershop;
 use App\Models\Service;
+use App\Models\TimeOff;
 use Database\Seeders\DevSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -135,5 +136,17 @@ class DevSeederTest extends TestCase
         $this->assertSame('10:00 a 14:00 y 15:00 a 20:00', $lucas->weekSummary()[1]);
         $this->assertNull($lucas->weekSummary()[7]);
         $this->assertSame(27, BarberSchedule::withoutGlobalScopes()->count()); // 11 + 10 + 6
+    }
+
+    public function test_demo_has_upcoming_and_past_time_offs(): void
+    {
+        $this->seedAsLocal();
+        $this->seedAsLocal();
+
+        $timeOffs = TimeOff::withoutGlobalScopes()->get();
+
+        $this->assertCount(4, $timeOffs);
+        $this->assertSame(1, $timeOffs->whereNull('barber_id')->count());
+        $this->assertSame(3, $timeOffs->filter(fn ($t) => $t->ends_at->isFuture())->count());
     }
 }

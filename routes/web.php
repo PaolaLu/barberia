@@ -6,6 +6,7 @@ use App\Http\Controllers\Panel\BarberScheduleController;
 use App\Http\Controllers\Panel\BarbershopSettingsController;
 use App\Http\Controllers\Panel\BookingRulesController;
 use App\Http\Controllers\Panel\ServiceController;
+use App\Http\Controllers\Panel\TimeOffController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -78,6 +79,17 @@ Route::middleware(['auth', 'active', 'role:owner,barber'])
                 Route::put('/{barber}/horario', 'update')->name('update');
             });
         Route::get('/mi-horario', [BarberScheduleController::class, 'mine'])->name('my-schedule');
+
+        // Bloqueos de agenda (HU-10): dueño y barbero; la Policy decide qué puede cada uno.
+        Route::controller(TimeOffController::class)
+            ->prefix('bloqueos')
+            ->name('time-offs.')
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/nuevo', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::delete('/{timeOff}', 'destroy')->name('destroy');
+            });
     });
 
 // Panel del superadmin (HU-03 / HU-04).

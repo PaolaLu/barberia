@@ -37,6 +37,7 @@
 | D-28 | Servicios: precio en pesos enteros, desactivar sin borrar, orden con flechas | ✅ Aceptada |
 | D-29 | Barberos: ficha separada del usuario, el dueño puede atender, desactivar bloquea el login | ✅ Aceptada |
 | D-30 | Horario semanal: se guarda la semana entera, validaciones y JS propio | ✅ Aceptada |
+| D-31 | Bloqueos: intervalo [inicio, fin), sin edición, permisos por rol, aviso de turnos preparado | ✅ Aceptada |
 
 ---
 
@@ -204,3 +205,12 @@ Opciones de `docs/VISION.md`: TurnoListo, Navaja, ElSillón. Chequear dominio e 
 - **Validación (servidor):** `HH:MM`, minutos de a 5, hasta 4 tramos por día, inicio antes del fin y sin superposición (`A.inicio < B.fin` y `B.inicio < A.fin`; 13:00–13:00 no choca). Un día marcado "Atiende" necesita al menos un tramo; uno que no atiende ignora lo que haya quedado cargado. No se admiten tramos que crucen la medianoche.
 - **Permisos:** el dueño edita el horario de cualquier barbero de su barbería (incluido el suyo). El barbero solo ve el propio en `/panel/mi-horario`, de solo lectura; el de otro le da 403 y uno de otra barbería da 404.
 - **Pantalla:** formulario común con JS propio chico (agregar/quitar tramo, "Atiende", copiar un día a lunes–viernes o a todos), sin Livewire ni paquetes, como el slug de HU-03. Campos `type="time"` (selector nativo en el celular) y botón Guardar fijo abajo.
+
+### D-31 — Bloqueos de agenda (2026-12-16)
+- **Modelo:** `time_offs` (global scope) con `barber_id` opcional (`null` = toda la barbería), `starts_at`, `ends_at` y `reason` (hasta 100). Intervalo **[inicio, fin)** como los horarios: un bloqueo que termina 13:00 no tapa un turno de las 13:00. Hora local (D-10).
+- **Día completo** = de las 00:00 del primer día a las 00:00 del día siguiente al último (del 10/1 al 20/1 → 10/1 00:00 a 21/1 00:00). **Por horas** = fecha y hora de inicio y de fin; puede abarcar varios días.
+- **Validación:** inicio antes del fin, minutos de a 5, el fin tiene que ser futuro (se puede cargar un imprevisto que ya empezó), hasta 1 año, barbero de la propia barbería. Se permiten bloqueos superpuestos (no hacen daño).
+- **Sin edición:** se borra (definitivo, con confirmación) y se vuelve a cargar. Mantiene la historia en 2 puntos.
+- **Permisos (`TimeOffPolicy`):** el dueño gestiona todos los de su barbería. El barbero crea y borra solo los suyos (el `barber_id` lo pone el servidor, mande lo que mande), ve también los de toda la barbería en solo lectura y no ve los de otros barberos. Sin ficha de barbero no puede crear.
+- **Lista:** en curso y próximos primero, por fecha; los pasados ocultos, con "Ver pasados" (últimos 20).
+- **Aviso de turnos (preparado):** `FindAffectedAppointments` devuelve los turnos que caen en el bloqueo (hoy vacío). En HU-12 se completa con los turnos no cancelados que se superponen; la pantalla ya muestra "Hay N turnos en ese período" con la lista. No se cancelan solos.
