@@ -19,12 +19,15 @@ Dueños/as de barberías que hoy dan turnos por WhatsApp, por teléfono o en cua
 ## Funcionalidades (en lenguaje de beneficio)
 | Sprint | Funcionalidad | Beneficio para la barbería |
 |---|---|---|
-| | | |
+| 1 | Una sola instalación, cada barbería separada | Tus datos y los de tus clientes los ves solo vos |
+| 1 | Acceso por rol (dueño / barbero) | Cada barbero entra con su usuario y ve solo lo suyo; la configuración la manejás vos |
+| 1 | Recuperar contraseña por email | Si te olvidás la clave, la recuperás solo en un minuto, sin llamar a nadie |
+| 1 | Ingreso protegido | Bloqueo automático ante intentos repetidos de adivinar la contraseña |
 
 ## Pantallas clave para mostrar (capturas / escenas de video)
 | Pantalla | URL demo | Qué mostrar |
 |---|---|---|
-| | | |
+| Ingreso desde el celular | /login | Login simple, botones grandes |
 
 ## Diferenciales
 - 

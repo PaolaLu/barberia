@@ -64,6 +64,6 @@ Al cerrar cada sprint, actualizar `docs/MARKETING.md`. Al final del proyecto se 
 ## Estado actual
 - Sprint: 1
 - Historia en curso: —
-- Último hecho: HU-01 base multi-barbería y aislamiento ✅ terminada (trait + global scope que falla cerrado, middlewares por usuario y por slug, 14 tests en verde). Ver D-24. Repo en GitHub (`main` + `feature/multi-barberia`). Tests con PHPUnit (D-21).
-- Próximo paso: HU-02 login, roles y recuperar contraseña (decidir D-20; agregar `users.role` e `is_active`). Página "no disponible" para barbería suspendida en HU-04.
+- Último hecho: HU-02 login, roles y recuperar contraseña ✅ (Fortify sin Flux, rutas propias en `routes/auth.php`, roles superadmin/owner/barber, bloqueo de usuario inactivo o barbería suspendida, rate limit en login y recuperación, componentes Blade `x-input`/`x-button`/`x-alert`/layouts; 35 tests en verde). Ver D-20. Antes: HU-01 multi-barbería (D-24).
+- Próximo paso: HU-03 superadmin da de alta una barbería con su dueño (el dueño recibe email para definir su contraseña).
 - Nota local: correr Pint y tests con el PHP 8.3 de Laragon (`php` del PATH apunta al 8.2 de XAMPP).

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\SetBarbershopFromSlug;
 use App\Http\Middleware\SetCurrentBarbershop;
 use Illuminate\Foundation\Application;
@@ -21,7 +23,14 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'barbershop.slug' => SetBarbershopFromSlug::class,
+            'role' => EnsureUserHasRole::class,
+            'active' => EnsureAccountIsActive::class,
         ]);
+
+        // Un usuario ya logueado que abre /login va a su panel.
+        $middleware->redirectUsersTo(
+            fn (Request $request) => $request->user()?->isSuperadmin() ? route('admin.home') : route('panel.home'),
+        );
 
         // La barbería actual tiene que estar fijada ANTES de resolver los modelos
         // de la URL; si no, un registro de otra barbería se encontraría igual.
