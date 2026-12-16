@@ -11,8 +11,8 @@
 |---|---|---|---|
 | HU-01 | Base multi-barbería y aislamiento | Base | 3 |
 | HU-02 | Login, roles y recuperar contraseña | Acceso | 3 |
-| HU-03 | Superadmin da de alta una barbería | Superadmin | 3 |
-| HU-04 | Superadmin suspende / reactiva | Superadmin | 2 |
+| HU-03 | Superadmin da de alta una barbería ✅ | Superadmin | 3 |
+| HU-04 | Superadmin suspende / reactiva 🟡 en parte | Superadmin | 2 |
 | HU-05 | Datos e imagen de la barbería | Configuración | 3 |
 | HU-06 | Reglas de reserva | Configuración | 1 |
 | HU-07 | Servicios | Configuración | 2 |
@@ -59,14 +59,18 @@
 
 ## Épica: Superadmin
 
-### HU-03 — Superadmin da de alta una barbería (3 pts)
+### HU-03 — Superadmin da de alta una barbería (3 pts) ✅
+> **Hecha (Sprint 1).** Además: dirección web automática y editable, color principal, "Reenviar invitación" mientras el dueño no creó su contraseña (D-25).
+
 **Como** superadmin **quiero** crear una barbería con su usuario dueño **para** activar a un cliente nuevo en minutos.
 
 - **Dado** que estoy en el panel superadmin, **cuando** cargo nombre, slug y datos del dueño (nombre, email), **entonces** se crea la barbería y el dueño recibe un email para definir su contraseña.
 - **Dado** un slug ya usado o reservado (`admin`, `login`, `panel`…), **cuando** lo intento guardar, **entonces** veo un error.
 - **Dado** que estoy en el listado, **cuando** lo abro, **entonces** veo todas las barberías con estado y fecha de alta.
 
-### HU-04 — Superadmin suspende / reactiva (2 pts)
+### HU-04 — Superadmin suspende / reactiva (2 pts) 🟡
+> **Hecha en parte (Sprint 1, junto con HU-03):** botón suspender / activar en el listado; suspendida = sus usuarios no entran; al reactivar todo vuelve igual. **Falta:** el mensaje público "Esta barbería no está tomando turnos online", que llega con el mini sitio (HU-20).
+
 **Como** superadmin **quiero** suspender una barbería que no pagó el abono **para** cortar el servicio sin borrar sus datos.
 
 - **Dado** una barbería activa, **cuando** la suspendo, **entonces** su sitio muestra "Esta barbería no está tomando turnos online" y no se puede reservar.

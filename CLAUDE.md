@@ -64,8 +64,7 @@ Al cerrar cada sprint, actualizar `docs/MARKETING.md`. Al final del proyecto se 
 ## Estado actual
 - Sprint: 1
 - Historia en curso: —
-- Último hecho: HU-02 login, roles y recuperar contraseña ✅ (Fortify sin Flux, rutas propias en `routes/auth.php`, roles superadmin/owner/barber, bloqueo de usuario inactivo o barbería suspendida, rate limit en login y recuperación, componentes Blade `x-input`/`x-button`/`x-alert`/layouts; tras el login solo se vuelve a la URL pretendida si es del área del usuario; 41 tests en verde; probada en Chrome y mergeada a `main`). Ver D-20. Antes: HU-01 multi-barbería (D-24).
-- Datos locales: `php artisan db:seed` corre `DevSeeder` (solo con `APP_ENV=local`): superadmin@, dueno@, barbero@ y suspendido@barberia.test, todos con contraseña `password`.
-- Pendiente menor: página 403 en español (`resources/views/errors/403.blade.php`).
-- Próximo paso: HU-03 superadmin da de alta una barbería con su dueño (el dueño recibe email para definir su contraseña).
+- Último hecho: HU-03 alta de barbería ✅ (listado con estado y fecha de alta, alta con dueño, dirección web automática y editable, slugs reservados en `config/barberia.php`, email de bienvenida con el reset de Fortify + "Reenviar invitación", página 403 en español; 56 tests en verde; probada y mergeada a `main`). Ver D-25. HU-04 hecha en parte: suspender/activar listo; falta el mensaje público, que llega con HU-20. Antes: HU-02 login y roles (D-20), HU-01 multi-barbería (D-24).
+- Datos locales: `php artisan db:seed` corre `DevSeeder` (solo con `APP_ENV=local`): superadmin@, dueno@, barbero@ y suspendido@barberia.test, todos con contraseña `password`. Los emails van a `storage/logs` (`MAIL_MAILER=log`).
+- Próximo paso: HU-05 datos e imagen de la barbería (configuración del dueño).
 - Nota local: correr Pint y tests con el PHP 8.3 de Laragon (`php` del PATH apunta al 8.2 de XAMPP).

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BarbershopController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -26,5 +27,11 @@ Route::middleware(['auth', 'active', 'role:superadmin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::view('/', 'admin.home')->name('home');
+        Route::controller(BarbershopController::class)->group(function () {
+            Route::get('/', 'index')->name('home');
+            Route::get('/barberias/nueva', 'create')->name('barbershops.create');
+            Route::post('/barberias', 'store')->name('barbershops.store');
+            Route::patch('/barberias/{barbershop}/estado', 'toggleStatus')->name('barbershops.status');
+            Route::post('/barberias/{barbershop}/invitacion', 'resendInvitation')->name('barbershops.invitation');
+        });
     });

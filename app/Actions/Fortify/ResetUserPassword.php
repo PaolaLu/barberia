@@ -25,8 +25,11 @@ class ResetUserPassword implements ResetsUserPasswords
             'password' => $this->passwordRules(),
         ])->validate();
 
+        // Definir la contraseña desde el link del email prueba que el email es suyo:
+        // así sabemos que el dueño ya aceptó la invitación (HU-03, D-25).
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            'email_verified_at' => $user->email_verified_at ?? now(),
         ])->save();
     }
 }
