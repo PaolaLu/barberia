@@ -172,7 +172,7 @@ class ServiceManagementTest extends TestCase
         ])->assertSessionHasErrors([
             'name' => 'El campo nombre es obligatorio.',
             'duration_minutes' => 'La duración tiene que ser entre 15 y 240 minutos.',
-            'price' => 'Escribí el precio en pesos, sin centavos. Ej.: 12500',
+            'price' => 'Escribí el precio en pesos, sin centavos.',
         ]);
 
         $this->actingAs($this->owner)->post(route('panel.services.store'), $this->validData(['duration_minutes' => 32]))
@@ -182,6 +182,30 @@ class ServiceManagementTest extends TestCase
             ->assertSessionHasErrors(['duration_minutes', 'price' => 'El precio tiene que ser entre $ 0 y $ 9.999.999.']);
 
         $this->assertSame(0, Service::withoutGlobalScopes()->count());
+    }
+
+    public function test_price_is_a_text_field_with_numeric_keyboard(): void
+    {
+        $this->actingAs($this->owner)->get(route('panel.services.create'))
+            ->assertOk()
+            ->assertSee('name="price"', false)
+            ->assertSee('type="text"', false)
+            ->assertSee('inputmode="numeric"', false);
+    }
+
+    public function test_price_with_cents_or_letters_shows_clear_message(): void
+    {
+        foreach (['12500,50', '12500.5', 'doce mil', '12500 pesos'] as $price) {
+            $this->actingAs($this->owner)->post(route('panel.services.store'), $this->validData(['price' => $price]))
+                ->assertSessionHasErrors(['price' => 'Escribí el precio en pesos, sin centavos.']);
+        }
+
+        $this->assertSame(0, Service::withoutGlobalScopes()->count());
+
+        // Con separador de miles sí se acepta.
+        $this->actingAs($this->owner)->post(route('panel.services.store'), $this->validData(['price' => '$ 1.250.000']))
+            ->assertSessionHasNoErrors();
+        $this->assertSame(1250000, Service::withoutGlobalScopes()->first()->price);
     }
 
     public function test_name_is_unique_per_barbershop_only(): void

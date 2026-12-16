@@ -20,8 +20,13 @@ class ServiceRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        // Precio en pesos enteros: se aceptan "$ 12.500" o "12500".
-        $price = str_replace(['$', ' ', '.'], '', trim((string) $this->input('price')));
+        // Precio en pesos enteros: se aceptan "12500", "$ 12500" o "12.500".
+        // El punto solo cuenta como separador de miles (grupos de 3 dígitos):
+        // "12500.5" no se convierte en 125005, da error.
+        $price = str_replace(['$', ' '], '', trim((string) $this->input('price')));
+        if (preg_match('/^\d{1,3}(\.\d{3})+$/', $price)) {
+            $price = str_replace('.', '', $price);
+        }
 
         $this->merge([
             'name' => trim((string) $this->input('name')),
@@ -55,7 +60,7 @@ class ServiceRequest extends FormRequest
             'name.unique' => 'Ya tenés un servicio con ese nombre.',
             'duration_minutes.between' => 'La duración tiene que ser entre 15 y 240 minutos.',
             'duration_minutes.multiple_of' => 'Usá minutos de a 5 (15, 20, 25, 30…).',
-            'price.integer' => 'Escribí el precio en pesos, sin centavos. Ej.: 12500',
+            'price.integer' => 'Escribí el precio en pesos, sin centavos.',
             'price.between' => 'El precio tiene que ser entre $ 0 y $ 9.999.999.',
         ];
     }

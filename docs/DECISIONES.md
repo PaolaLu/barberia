@@ -164,7 +164,7 @@
 - **Uso:** las leen el cálculo de horarios (HU-11), el anti-abuso (HU-13) y la cancelación (HU-14).
 
 ### D-28 — Servicios: pesos enteros, sin borrar, orden con flechas (2026-12-16)
-- **Precio en pesos enteros:** la UI pide y muestra pesos sin centavos ("$ 12.500"); la columna sigue siendo `decimal(10,2)` (modelo de datos) y el modelo la castea a entero. Se acepta "12.500" o "$ 12500" y se guarda 12500; "12500,50" es error.
+- **Precio en pesos enteros:** la UI pide y muestra pesos sin centavos ("$ 12.500"); la columna sigue siendo `decimal(10,2)` (modelo de datos) y el modelo la castea a entero. Se acepta "12.500", "$ 12500" o "1.250.000" (el punto solo como separador de miles); "12500,50" o "12500.5" son error con el mensaje "Escribí el precio en pesos, sin centavos." El campo es de texto con `inputmode="numeric"` (teclado numérico en el celular) para que el servidor pueda explicar el error.
 - **Desactivar, no borrar:** un servicio inactivo no se ofrece en la reserva pero sigue existiendo, así los turnos viejos nunca pierden su servicio (y conservan su precio por D-17).
 - **Orden con flechas ↑ ↓** (sin JS ni arrastrar): más fácil en el celular. `MoveService` renumera la lista 1, 2, 3… dentro de una transacción.
 - **Nombre único por barbería** (índice `unique(barbershop_id, name)` + validación). Duración 15–240 min, de a 5.
