@@ -26,7 +26,7 @@
 | D-17 | Precio y duración se copian al turno (snapshot) | ✅ Aceptada |
 | D-18 | Imágenes en disco `public` sin procesamiento | ✅ Aceptada |
 | D-19 | Alcance: widget, reprogramar y theming a v1.1; sin pagos | ✅ Aceptada |
-| D-20 | Implementación del login | ⏳ Pendiente (HU-02) |
+| D-20 | Login con Fortify (base del starter kit de Livewire), sin Flux | ✅ Aceptada |
 | D-21 | PHPUnit para los tests | ✅ Aceptada |
 | D-22 | Nombre comercial | ⏳ Pendiente |
 | D-23 | Setup: español y logs sin paquetes | ✅ Aceptada |
@@ -140,11 +140,13 @@
 
 ## Pendientes
 
-### D-20 — Implementación del login (decidir al empezar HU-02)
-Opciones a evaluar (todas gratuitas):
-- **A)** Starter kit oficial de Livewire de Laravel: trae login, registro y recuperar contraseña listos. Hay que sacar el registro público y revisar qué dependencias suma.
-- **B)** Laravel Fortify solo + vistas propias en Blade/Tailwind: más control, un poco más de trabajo.
-- Se decide con el checklist de REGLAS_BASE §5 y tu OK antes de instalar.
+### D-20 — Login con Fortify, sin Flux (2026-12-16)
+- **Decisión:** usamos la base del starter kit oficial de Livewire, que hace la autenticación con **Laravel Fortify** (gratis, oficial). Como el proyecto ya existía, no se corrió `laravel new`: se instaló solo `laravel/fortify` y se trajo a mano la parte de login, logout y recuperar contraseña.
+- **Qué quedó afuera del kit:** registro público (los usuarios los crea el superadmin en HU-03 o el dueño), 2FA, passkeys, verificación de email, pantallas de settings, `laravel/chisel`, `livewire/blaze`, `laravel/sail`, `vite-plus` y `@laravel/passkeys`.
+- **Rutas:** `Fortify::ignoreRoutes()` y las 7 rutas declaradas en `routes/auth.php`. Así no existe `/register` y le sumamos rate limit a "olvidé mi contraseña" (Fortify solo lo trae para el login).
+- **No usamos Flux.** Motivos: (1) tiene una parte paga (Flux Pro) y su sitio no publica una lista clara de qué componentes son gratis, así que es fácil terminar dependiendo de algo pago; (2) es una dependencia más, y con Blade + Tailwind alcanza; (3) más control sobre el diseño mobile-first y el theming por barbería. En su lugar hay componentes Blade propios en `resources/views/components` (`x-input`, `x-button`, `x-alert`, `x-layouts.auth`, `x-layouts.panel`) para usar en todo el panel.
+- **Nota:** `laravel/fortify` trae como dependencias librerías de 2FA y passkeys (`pragmarx/google2fa`, `bacon/bacon-qr-code`, `web-auth/*`, `laravel/passkeys`). Son gratuitas, PHP puro y usan extensiones estándar (openssl, mbstring, iconv); quedan instaladas pero desactivadas.
+- **Roles:** columna `users.role` (`superadmin`, `owner`, `barber`, enum `App\Enums\UserRole`) e `is_active`. Middleware `role:` y Gates `manage-barbershop` (solo dueño) y `superadmin`. Login bloqueado si el usuario está inactivo o su barbería suspendida; si pasa con la sesión abierta, `EnsureAccountIsActive` la cierra.
 
 ### D-21 — PHPUnit para los tests (2026-12-16)
 - **Decisión:** PHPUnit (viene con Laravel). Pest no se instala.
