@@ -51,7 +51,8 @@ class BarbershopSettingsTest extends TestCase
     {
         $this->actingAs($this->owner)->get(route('panel.settings'))
             ->assertOk()
-            ->assertSee('Datos de la barbería')
+            ->assertSee('Configuración')
+            ->assertSee('Reglas de reserva')
             ->assertSee(url('/'.$this->owner->barbershop->slug))
             ->assertSee('Para cambiarla, contactanos.');
     }

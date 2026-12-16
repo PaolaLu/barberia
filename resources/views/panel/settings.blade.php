@@ -1,4 +1,6 @@
-<x-layouts.panel title="Datos de la barbería">
+<x-layouts.panel title="Configuración">
+    <x-settings-nav />
+
     <form method="POST" action="{{ route('panel.settings.update') }}" enctype="multipart/form-data" class="max-w-2xl space-y-6">
         @csrf
         @method('PUT')

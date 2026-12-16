@@ -64,7 +64,7 @@ Al cerrar cada sprint, actualizar `docs/MARKETING.md`. Al final del proyecto se 
 ## Estado actual
 - Sprint: 1
 - Historia en curso: —
-- Último hecho: HU-05 datos e imagen de la barbería ✅ (`/panel/configuracion` solo dueño vía `BarbershopPolicy`; slug y estado no editables; WhatsApp a solo números e Instagram `@usuario` a link; logo y portada achicados con GD a WebP en `App\Services\ImageResizer`; componentes `x-textarea` y `x-file`; 68 tests en verde; probada en Chrome en compu y celular). Ver D-18 y D-26 (`storage:link` en Hostinger: verificar en HU-23). Antes: HU-03 alta de barbería (D-25), HU-04 en parte, HU-02 login (D-20), HU-01 multi-barbería (D-24).
+- Último hecho: HU-06 reglas de reserva ✅ (`/panel/configuracion/reglas`, opciones fijas en `config/barberia.php`, componentes `x-select` y `x-settings-nav`; 74 tests). Ver D-27. Antes: HU-05 datos e imagen (D-18, D-26), HU-03 alta de barbería (D-25), HU-04 en parte, HU-02 login (D-20), HU-01 multi-barbería (D-24).
 - Datos locales: `php artisan db:seed` corre `DevSeeder` (solo con `APP_ENV=local`): superadmin@, dueno@, barbero@ y suspendido@barberia.test, todos con contraseña `password`; Barbería El Tano con datos completos y logo/portada dibujados con GD. Requiere `php artisan storage:link` una vez. Los emails van a `storage/logs` (`MAIL_MAILER=log`).
-- Próximo paso: HU-06 reglas de reserva (anticipación mínima/máxima, límite para cancelar).
+- Próximo paso: HU-07 servicios (crear, editar, desactivar, ordenar).
 - Nota local: correr Pint y tests con el PHP 8.3 de Laragon (`php` del PATH apunta al 8.2 de XAMPP).

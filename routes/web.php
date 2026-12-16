@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BarbershopController;
 use App\Http\Controllers\Panel\BarbershopSettingsController;
+use App\Http\Controllers\Panel\BookingRulesController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -23,6 +24,13 @@ Route::middleware(['auth', 'active', 'role:owner,barber'])
             ->group(function () {
                 Route::get('/configuracion', 'edit')->name('settings');
                 Route::put('/configuracion', 'update')->name('settings.update');
+            });
+
+        Route::middleware('can:manage-barbershop')
+            ->controller(BookingRulesController::class)
+            ->group(function () {
+                Route::get('/configuracion/reglas', 'edit')->name('settings.rules');
+                Route::put('/configuracion/reglas', 'update')->name('settings.rules.update');
             });
     });
 
