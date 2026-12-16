@@ -64,7 +64,7 @@ Al cerrar cada sprint, actualizar `docs/MARKETING.md`. Al final del proyecto se 
 ## Estado actual
 - Sprint: 1
 - Historia en curso: —
-- Último hecho: HU-06 reglas de reserva ✅ (`/panel/configuracion/reglas`, opciones fijas en `config/barberia.php`, componentes `x-select` y `x-settings-nav`; 74 tests). Ver D-27. Antes: HU-05 datos e imagen (D-18, D-26), HU-03 alta de barbería (D-25), HU-04 en parte, HU-02 login (D-20), HU-01 multi-barbería (D-24).
-- Datos locales: `php artisan db:seed` corre `DevSeeder` (solo con `APP_ENV=local`): superadmin@, dueno@, barbero@ y suspendido@barberia.test, todos con contraseña `password`; Barbería El Tano con datos completos y logo/portada dibujados con GD. Requiere `php artisan storage:link` una vez. Los emails van a `storage/logs` (`MAIL_MAILER=log`).
-- Próximo paso: HU-07 servicios (crear, editar, desactivar, ordenar).
+- Último hecho: HU-07 servicios ✅ (tabla `services` con global scope, `/panel/servicios` solo dueño: crear, editar, desactivar y ordenar con flechas; pesos enteros; sin borrar; 85 tests). Ver D-28. Antes: HU-06 reglas de reserva (D-27), HU-05 datos e imagen (D-18, D-26), HU-03 alta (D-25), HU-04 en parte, HU-02 login (D-20), HU-01 multi-barbería (D-24).
+- Datos locales: `php artisan db:seed` corre `DevSeeder` (solo con `APP_ENV=local`): superadmin@, dueno@, barbero@ y suspendido@barberia.test, todos con contraseña `password`; Barbería El Tano con datos completos, reglas por defecto, 6 servicios (uno inactivo) y logo/portada dibujados con GD. Requiere `php artisan storage:link` una vez. Los emails van a `storage/logs` (`MAIL_MAILER=log`).
+- Próximo paso: HU-08 barberos (foto, servicios que realiza).
 - Nota local: correr Pint y tests con el PHP 8.3 de Laragon (`php` del PATH apunta al 8.2 de XAMPP).

@@ -4,7 +4,10 @@
 
         @can('manage-barbershop')
             <div class="mt-4">
-                <x-button variant="secondary" :href="route('panel.settings')">Configuración de la barbería</x-button>
+                <div class="flex flex-col gap-2 sm:flex-row">
+                    <x-button variant="secondary" :href="route('panel.settings')">Configuración de la barbería</x-button>
+                    <x-button variant="secondary" :href="route('panel.services.index')">Servicios</x-button>
+                </div>
             </div>
         @endcan
     </div>

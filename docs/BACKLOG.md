@@ -15,7 +15,7 @@
 | HU-04 | Superadmin suspende / reactiva 🟡 en parte | Superadmin | 2 |
 | HU-05 | Datos e imagen de la barbería ✅ | Configuración | 3 |
 | HU-06 | Reglas de reserva ✅ | Configuración | 1 |
-| HU-07 | Servicios | Configuración | 2 |
+| HU-07 | Servicios ✅ | Configuración | 2 |
 | HU-08 | Barberos | Configuración | 3 |
 | HU-09 | Horario semanal del barbero | Agenda | 3 |
 | HU-10 | Bloqueos de agenda | Agenda | 2 |
@@ -96,7 +96,9 @@
 - **Dado** valores por defecto (1 h, 30 días, 2 h, 2 turnos por WhatsApp), **cuando** los cambio y guardo, **entonces** la reserva y la cancelación respetan los nuevos valores.
 - Validación: valores dentro de rangos razonables (ej. anticipación máx. 1–90 días).
 
-### HU-07 — Servicios (2 pts)
+### HU-07 — Servicios (2 pts) ✅
+> **Hecha (Sprint 1).** `/panel/servicios` (solo dueño): crear, editar, desactivar y ordenar con flechas; sin borrar; precio en pesos enteros (D-28). "Aparece en mi sitio y en la reserva" se completa con HU-12/HU-20; el precio del turno viejo se congela en el turno (D-17, HU-12).
+
 **Como** dueño **quiero** cargar mis servicios con duración y precio **para** que el cliente sepa qué reserva y cuánto tarda.
 
 - **Dado** que soy dueño, **cuando** creo un servicio con nombre, duración (15–240 min) y precio, **entonces** aparece en mi sitio y en la reserva.

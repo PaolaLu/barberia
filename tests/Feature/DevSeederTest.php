@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Barbershop;
+use App\Models\Service;
 use Database\Seeders\DevSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -89,5 +90,19 @@ class DevSeederTest extends TestCase
         $this->assertNotEmpty($barbershop->opening_hours_text);
         Storage::disk('public')->assertExists([$barbershop->logo_path, $barbershop->cover_path]);
         $this->assertCount(2, Storage::disk('public')->files('barbershops/'.$barbershop->id));
+    }
+
+    public function test_demo_barbershop_has_services_without_duplicates(): void
+    {
+        $this->seedAsLocal();
+        $this->seedAsLocal();
+
+        $barbershop = Barbershop::where('slug', 'barberia-el-tano')->firstOrFail();
+        $services = Service::withoutGlobalScopes()->where('barbershop_id', $barbershop->id)->orderBy('sort_order')->get();
+
+        $this->assertCount(6, $services);
+        $this->assertSame('Corte', $services->first()->name);
+        $this->assertSame(12000, $services->first()->price);
+        $this->assertFalse($services->firstWhere('name', 'Color')->is_active);
     }
 }

@@ -34,6 +34,7 @@
 | D-25 | Invitación al dueño con el reset de Fortify + "Reenviar invitación" | ✅ Aceptada |
 | D-26 | `storage:link` en Hostinger: habilitar `symlink` o `ln -s`; plan B sin enlace | ✅ Aceptada |
 | D-27 | Reglas de reserva con opciones fijas | ✅ Aceptada |
+| D-28 | Servicios: precio en pesos enteros, desactivar sin borrar, orden con flechas | ✅ Aceptada |
 
 ---
 
@@ -161,6 +162,13 @@
 - **Por qué:** el dueño no tiene que convertir horas a minutos ni pensar en valores raros; cada campo tiene un ejemplo concreto debajo.
 - **Valores por defecto** (columnas de `barbershops`): 1 h, 30 días, 2 h antes, 2 turnos por WhatsApp, cada 15 min.
 - **Uso:** las leen el cálculo de horarios (HU-11), el anti-abuso (HU-13) y la cancelación (HU-14).
+
+### D-28 — Servicios: pesos enteros, sin borrar, orden con flechas (2026-12-16)
+- **Precio en pesos enteros:** la UI pide y muestra pesos sin centavos ("$ 12.500"); la columna sigue siendo `decimal(10,2)` (modelo de datos) y el modelo la castea a entero. Se acepta "12.500" o "$ 12500" y se guarda 12500; "12500,50" es error.
+- **Desactivar, no borrar:** un servicio inactivo no se ofrece en la reserva pero sigue existiendo, así los turnos viejos nunca pierden su servicio (y conservan su precio por D-17).
+- **Orden con flechas ↑ ↓** (sin JS ni arrastrar): más fácil en el celular. `MoveService` renumera la lista 1, 2, 3… dentro de una transacción.
+- **Nombre único por barbería** (índice `unique(barbershop_id, name)` + validación). Duración 15–240 min, de a 5.
+- **Aislamiento:** `Service` usa `BelongsToBarbershop`; un servicio de otra barbería da 404 (el scope corre antes de resolver la URL, D-24) y `ServicePolicy` lo confirma.
 ---
 
 ## Pendientes
