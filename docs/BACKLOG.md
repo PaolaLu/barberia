@@ -14,7 +14,7 @@
 | HU-03 | Superadmin da de alta una barbería ✅ | Superadmin | 3 |
 | HU-04 | Superadmin suspende / reactiva 🟡 en parte | Superadmin | 2 |
 | HU-05 | Datos e imagen de la barbería ✅ | Configuración | 3 |
-| HU-06 | Reglas de reserva | Configuración | 1 |
+| HU-06 | Reglas de reserva ✅ | Configuración | 1 |
 | HU-07 | Servicios | Configuración | 2 |
 | HU-08 | Barberos | Configuración | 3 |
 | HU-09 | Horario semanal del barbero | Agenda | 3 |
@@ -88,7 +88,9 @@
 - **Dado** que subo logo o portada, **cuando** la imagen es JPG/PNG/WebP de hasta 2 MB, **entonces** se guarda; si no, veo un error claro.
 - **Dado** que elijo un color principal, **cuando** veo mi sitio, **entonces** botones y detalles usan ese color.
 
-### HU-06 — Reglas de reserva (1 pt)
+### HU-06 — Reglas de reserva (1 pt) ✅
+> **Hecha (Sprint 1).** Pantalla `/panel/configuracion/reglas` (solo dueño): anticipación mínima, días máximos, límite para cancelar, turnos por WhatsApp e intervalo de turnos, con opciones fijas (D-27). Que la reserva y la cancelación las respeten se prueba en HU-11, HU-13 y HU-14.
+
 **Como** dueño **quiero** definir anticipación mínima, máxima y límite para cancelar **para** que los turnos se adapten a cómo trabajo.
 
 - **Dado** valores por defecto (1 h, 30 días, 2 h, 2 turnos por WhatsApp), **cuando** los cambio y guardo, **entonces** la reserva y la cancelación respetan los nuevos valores.

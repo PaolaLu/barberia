@@ -33,6 +33,7 @@
 | D-24 | Barbería actual: falla cerrado y antes de resolver la URL | ✅ Aceptada |
 | D-25 | Invitación al dueño con el reset de Fortify + "Reenviar invitación" | ✅ Aceptada |
 | D-26 | `storage:link` en Hostinger: habilitar `symlink` o `ln -s`; plan B sin enlace | ✅ Aceptada |
+| D-27 | Reglas de reserva con opciones fijas | ✅ Aceptada |
 
 ---
 
@@ -154,6 +155,12 @@
 - **Decisión (plan A):** en hPanel → Websites → Manage site → **PHP Configuration → PHP options**, sacar `symlink` de `disableFunctions`, y correr `php artisan storage:link`. Alternativa equivalente: crear el enlace por SSH con `ln -s` (no depende de la función PHP). Pasos en `docs/DEPLOY.md`.
 - **Plan B (si nada de lo anterior funciona):** apuntar el disco `public` a una carpeta real, `'root' => public_path('storage')` en `config/filesystems.php`, y no usar enlace. Es una línea: el código usa siempre `Storage::disk('public')` y las URLs se arman como `asset('storage/...')`. `public/storage` está en `.gitignore`, así que los deploys por Git no la pisan.
 - **Pendiente:** verificarlo en la cuenta real en el primer deploy (HU-23). Fuentes: hostinger.com/support/1583694 y hostinger.com/support/3212034.
+
+### D-27 — Reglas de reserva con opciones fijas (2026-12-16)
+- **Decisión:** anticipación mínima, límite para cancelar e intervalo de turnos se eligen de **listas con textos** ("1 hora", "Hasta 2 horas antes", "Cada 15 minutos"); días máximos (1–90) y turnos por WhatsApp (1–5) son números. Las opciones viven en `config/barberia.php` (`booking_rules`) y la validación solo acepta esos valores.
+- **Por qué:** el dueño no tiene que convertir horas a minutos ni pensar en valores raros; cada campo tiene un ejemplo concreto debajo.
+- **Valores por defecto** (columnas de `barbershops`): 1 h, 30 días, 2 h antes, 2 turnos por WhatsApp, cada 15 min.
+- **Uso:** las leen el cálculo de horarios (HU-11), el anti-abuso (HU-13) y la cancelación (HU-14).
 ---
 
 ## Pendientes

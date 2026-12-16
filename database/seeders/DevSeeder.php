@@ -41,6 +41,12 @@ class DevSeeder extends Seeder
                 'facebook_url' => 'https://facebook.com/barberiaeltano',
                 'description' => 'Barbería de barrio desde 1998. Cortes clásicos y modernos, barba con toalla caliente y buena charla.',
                 'opening_hours_text' => ['Lun a Vie: 10 a 20 h', 'Sáb: 9 a 14 h', 'Dom: cerrado'],
+                // Reglas de reserva (HU-06): los valores por defecto.
+                'min_advance_minutes' => 60,
+                'max_advance_days' => 30,
+                'cancel_limit_minutes' => 120,
+                'max_future_bookings_per_phone' => 2,
+                'slot_interval_minutes' => 15,
             ],
         );
 
