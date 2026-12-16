@@ -1,0 +1,154 @@
+# DECISIONES técnicas — Barbería
+
+> Registro de decisiones y su motivo. Si una decisión cambia, **no se borra**: se marca como "Reemplazada por D-XX" y se agrega la nueva.
+> Toda tecnología nueva pasa antes por el checklist de REGLAS_BASE §5.
+
+## Índice
+
+| # | Decisión | Estado |
+|---|---|---|
+| D-01 | Laravel 13 + PHP 8.3 + MySQL/MariaDB | ✅ Aceptada |
+| D-02 | Multi-barbería: una base, `barbershop_id` + global scope, sin paquete | ✅ Aceptada |
+| D-03 | `users` sin global scope; protección con Policies | ✅ Aceptada |
+| D-04 | URL pública por ruta (`/{slug}`), no por subdominio | ✅ Aceptada |
+| D-05 | Frontend Blade + Livewire + Alpine + Tailwind (Vite en local) | ✅ Aceptada |
+| D-06 | Roles con una columna `role` + Policies (sin paquete de permisos) | ✅ Aceptada |
+| D-07 | Disponibilidad calculada al vuelo, sin tabla de "slots" | ✅ Aceptada |
+| D-08 | Descansos y francos como tramos del horario semanal | ✅ Aceptada |
+| D-09 | Doble reserva: transacción + `lockForUpdate` sobre el barbero | ✅ Aceptada |
+| D-10 | Fechas en hora local de Argentina, sin TZ por barbería | ✅ Aceptada |
+| D-11 | Links públicos con ULID + URLs firmadas | ✅ Aceptada |
+| D-12 | Notificaciones: email SMTP por cola + links `wa.me` | ✅ Aceptada |
+| D-13 | Cola `database` + un solo cron por minuto | ✅ Aceptada |
+| D-14 | "Tiempo real" con `wire:poll` | ✅ Aceptada |
+| D-15 | Cliente sin cuenta; email opcional | ✅ Aceptada |
+| D-16 | Anti-abuso sin captcha: rate limit + honeypot + tope por WhatsApp | ✅ Aceptada |
+| D-17 | Precio y duración se copian al turno (snapshot) | ✅ Aceptada |
+| D-18 | Imágenes en disco `public` sin procesamiento | ✅ Aceptada |
+| D-19 | Alcance: widget, reprogramar y theming a v1.1; sin pagos | ✅ Aceptada |
+| D-20 | Implementación del login | ⏳ Pendiente (HU-02) |
+| D-21 | PHPUnit para los tests | ✅ Aceptada |
+| D-22 | Nombre comercial | ⏳ Pendiente |
+| D-23 | Setup: español y logs sin paquetes | ✅ Aceptada |
+| D-24 | Barbería actual: falla cerrado y antes de resolver la URL | ✅ Aceptada |
+
+---
+
+### D-01 — Laravel 13 + PHP 8.3 + MySQL/MariaDB (2026-12-15)
+- **Decisión:** Laravel 13 sobre PHP 8.3, base MySQL/MariaDB.
+- **Por qué:** es lo que permite el hosting compartido (REGLAS_BASE §1) y Paola ya lo tiene andando en local. Laravel 13 pide PHP 8.3, que en Hostinger hay que **activar a mano por SSH** (no aparece en hPanel).
+- **Consecuencia:** el primer deploy (Sprint 2) verifica PHP 8.3 y las extensiones que pide Laravel antes de seguir construyendo.
+
+### D-02 — Multi-barbería en una sola base (2026-12-15)
+- **Decisión:** una instalación y una base para todas las barberías. Las tablas de cada barbería llevan `barbershop_id` y un global scope (trait `BelongsToBarbershop`) que filtra y completa ese campo solo.
+- **Por qué:** es lo más simple de mantener y desplegar en hosting compartido (una sola base, un solo deploy, una sola migración). Un paquete de tenancy agrega complejidad que no necesitamos.
+- **Descartado:** una base por barbería (no escala en hPanel, migraciones N veces); paquetes tipo `stancl/tenancy` (más de lo que hace falta).
+- **Obligatorio:** test de aislamiento entre dos barberías (HU-01).
+
+### D-03 — `users` sin global scope (2026-12-15)
+- **Decisión:** la tabla `users` no lleva global scope. Se protege con Policies y con el middleware de barbería actual.
+- **Por qué:** el login tiene que encontrar al usuario **antes** de saber de qué barbería es. Además, el superadmin no tiene barbería (`barbershop_id = null`).
+
+### D-04 — URL por ruta, no por subdominio (2026-12-15)
+- **Decisión:** `midominio.com/{slug}` y `midominio.com/{slug}/reservar`.
+- **Por qué:** los subdominios comodín (`*.midominio.com`) en hosting compartido complican DNS y SSL. La ruta funciona con un solo certificado.
+- **Consecuencia:** lista de slugs reservados (`admin`, `login`, `panel`, `privacidad`, etc.) que no se pueden usar como nombre de barbería. Las rutas del sistema se registran antes que `/{slug}`.
+
+### D-05 — Blade + Livewire + Alpine + Tailwind (2026-12-15)
+- **Decisión:** interfaz server-side con Livewire para lo interactivo (reserva por pasos, agenda) y Alpine para detalles. Tailwind compilado con Vite **en local**; a producción solo sube `public/build`.
+- **Por qué:** no requiere Node en el servidor (REGLAS_BASE §1) y es rápido de desarrollar para una sola persona.
+- **Descartado:** SPA con Vue/React (más código, API aparte), Inertia (no aporta para este caso).
+
+### D-06 — Roles simples (2026-12-15)
+- **Decisión:** columna `role` en `users` (`superadmin`, `owner`, `barber`) + Policies de Laravel.
+- **Por qué:** son 3 roles fijos. Un paquete de permisos (ej. spatie/laravel-permission) suma tablas y conceptos sin beneficio en el MVP.
+
+### D-07 — Disponibilidad calculada al vuelo (2026-12-15)
+- **Decisión:** los horarios libres se calculan en cada consulta (`AvailabilityService`) a partir de horario − bloqueos − turnos. No se guarda una tabla de horarios pre-generados.
+- **Por qué:** no hay que regenerar nada cuando cambia un horario, un servicio o un bloqueo; una sola fuente de verdad. Con 3–6 barberos son 2–3 consultas por barbero: rápido sin caché.
+- **Detalle:** `docs/MODELO_DATOS.md` §4.
+
+### D-08 — Descansos y francos como tramos (2026-12-15)
+- **Decisión:** `barber_schedules` admite varios tramos por día. El hueco entre tramos es el descanso; un día sin tramos es franco.
+- **Por qué:** evita una tabla de descansos y casos raros (descansos fuera del horario).
+- **Además:** el "horario general" de la barbería es **solo informativo** para el sitio; la disponibilidad sale únicamente del horario de cada barbero.
+
+### D-09 — Doble reserva: lock por barbero (2026-12-15)
+- **Decisión:** la Action `CreateAppointment` abre una transacción, bloquea la fila del barbero con `lockForUpdate`, revalida todo y recién ahí crea el turno. La usan la reserva online **y** la carga manual.
+- **Por qué:** el turno que chocaría todavía no existe, así que no se puede bloquear; la fila del barbero sirve de semáforo. Barberos distintos no se esperan entre sí.
+- **Descartado:** índice único (`barber_id`, `starts_at`): no detecta superposiciones con duraciones distintas y bloquearía reservar un horario cancelado.
+- **Obligatorio:** tests de superposición (HU-13). Detalle en `docs/MODELO_DATOS.md` §5.
+
+### D-10 — Hora local de Argentina (2026-12-15)
+- **Decisión:** `APP_TIMEZONE=America/Argentina/Buenos_Aires` y los `datetime` se guardan en hora local. No hay zona horaria por barbería.
+- **Por qué:** todas las barberías del MVP están en Argentina, que hoy no tiene horario de verano. Es más simple de leer en la base y en los tests.
+- **Revisar si:** se vende fuera de Argentina o vuelve el horario de verano → agregar `timezone` por barbería y guardar en UTC.
+
+### D-11 — ULID + URLs firmadas (2026-12-15)
+- **Decisión:** los turnos tienen `public_id` (ULID) para las URLs; los links de cancelar son **signed routes** con vencimiento al inicio del turno.
+- **Por qué:** no se exponen ids correlativos y nadie puede cancelar un turno ajeno cambiando un número.
+
+### D-12 — Notificaciones gratuitas (2026-12-15)
+- **Decisión:** email por el **SMTP del hosting** (Mailtrap en local), enviados por cola. WhatsApp solo como links `wa.me` con mensaje prellenado (el usuario toca y envía).
+- **Por qué:** costo cero. Las APIs de WhatsApp/SMS cobran por mensaje (REGLAS_BASE §4).
+- **Riesgo:** mails a spam → configurar SPF/DKIM del dominio en hPanel (Sprint 2).
+
+### D-13 — Cola `database` + un cron (2026-12-15)
+- **Decisión:** `QUEUE_CONNECTION=database`. Un único cron en hPanel cada minuto: `php artisan schedule:run`. El scheduler corre `queue:work --stop-when-empty` y el job de recordatorios.
+- **Por qué:** no hay procesos persistentes ni Redis en hosting compartido.
+- **Consecuencia:** un mail puede tardar hasta ~1 minuto en salir. Aceptable.
+
+### D-14 — "Tiempo real" con polling (2026-12-15)
+- **Decisión:** la agenda del panel se refresca con `wire:poll` cada 60 s.
+- **Por qué:** sin websockets (Reverb/Pusher no permitidos). Para una agenda de barbería, 1 minuto es suficiente.
+
+### D-15 — Cliente sin cuenta, email opcional (2026-12-15)
+- **Decisión:** el cliente reserva con nombre + WhatsApp; el email es opcional. Se guarda en `customers` (único por barbería + WhatsApp).
+- **Por qué:** pedir cuenta o email baja la conversión. Sin email, la pantalla final da el link de cancelar y un botón para guardarse el resumen por WhatsApp; el recordatorio queda manual desde el panel.
+
+### D-16 — Anti-abuso sin captcha (2026-12-15)
+- **Decisión:** rate limiting por IP + campo honeypot + máximo 2 turnos futuros por WhatsApp (configurable por barbería).
+- **Por qué:** cubre el abuso esperable sin servicios de terceros ni fricción para el cliente.
+- **Revisar si:** aparecen reservas falsas en producción → evaluar Cloudflare Turnstile (gratuito), pasando el checklist de REGLAS_BASE §5.
+
+### D-17 — Snapshot de precio y duración (2026-12-15)
+- **Decisión:** el turno guarda `price` y `duration_minutes` al reservarse.
+- **Por qué:** si el dueño cambia un precio o una duración, los turnos ya tomados no cambian.
+
+### D-18 — Imágenes sin procesamiento (2026-12-15)
+- **Decisión:** logo, portada y fotos en el disco `public` (`storage:link` por SSH). Validación: JPG/PNG/WebP, máx. 2 MB. Sin redimensionar en el MVP.
+- **Por qué:** evita sumar un paquete de imágenes. Las fotos se muestran con tamaños fijos por CSS.
+- **Revisar si:** el sitio carga lento por fotos pesadas.
+
+### D-19 — Alcance del MVP (2026-12-15)
+- **Decisión:** widget `<iframe>`, reprogramar y theming completo pasan a **v1.1**. Sin pagos ni señas. Solo un color principal + logo + portada.
+- **Por qué:** llegar antes a la piloto. El link directo cubre casi todos los casos del widget; cancelar + reservar de nuevo cubre reprogramar.
+- **Detalle:** `docs/REVISION_MVP.md`.
+
+
+### D-23 — Setup: español y logs sin paquetes (2026-12-15)
+- **Decisión:** traducciones escritas a mano en `lang/es/` (validación, login, contraseñas, paginación), sin paquetes. Logs `daily`. En local `MAIL_MAILER=log` hasta cargar Mailtrap.
+- **Por qué:** REGLAS_BASE §5 (no sumar paquetes sin necesidad).
+
+### D-24 — Barbería actual: falla cerrado y antes de resolver la URL (2026-12-15)
+- **Decisión:** la barbería actual vive en `App\Services\CurrentBarbershop` (una por request). La fijan dos middlewares: `SetBarbershopFromSlug` (alias `barbershop.slug`, sitio público) y `SetCurrentBarbershop` (grupo `web`, usuario logueado). Si hay slug, manda el slug.
+- **Falla cerrado:** sin barbería actual, el global scope no devuelve nada. El superadmin usa `withoutGlobalScope(BarbershopScope::class)`; jobs y seeders llaman a `CurrentBarbershop::set()`.
+- **Orden:** los dos middlewares corren antes de `SubstituteBindings` (prioridad en `bootstrap/app.php`). Si no, los modelos de la URL se buscarían sin saber la barbería.
+- **Tests:** `tests/Feature/BarbershopIsolationTest.php`.
+- **Pendiente:** los tests corren en SQLite en memoria; para probar el `lockForUpdate` real (HU-13) puede hacer falta MySQL.
+---
+
+## Pendientes
+
+### D-20 — Implementación del login (decidir al empezar HU-02)
+Opciones a evaluar (todas gratuitas):
+- **A)** Starter kit oficial de Livewire de Laravel: trae login, registro y recuperar contraseña listos. Hay que sacar el registro público y revisar qué dependencias suma.
+- **B)** Laravel Fortify solo + vistas propias en Blade/Tailwind: más control, un poco más de trabajo.
+- Se decide con el checklist de REGLAS_BASE §5 y tu OK antes de instalar.
+
+### D-21 — PHPUnit para los tests (2026-12-16)
+- **Decisión:** PHPUnit (viene con Laravel). Pest no se instala.
+- **Por qué:** es el estándar de Laravel, ya está configurado (`phpunit.xml`) y no suma dependencias. Se usa en todo el proyecto.
+
+### D-22 — Nombre comercial
+Opciones de `docs/VISION.md`: TurnoListo, Navaja, ElSillón. Chequear dominio e Instagram antes de decidir.
