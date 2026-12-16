@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\BarbershopController;
 use App\Http\Controllers\Panel\BarbershopSettingsController;
 use App\Http\Controllers\Panel\BookingRulesController;
+use App\Http\Controllers\Panel\ServiceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -31,6 +32,21 @@ Route::middleware(['auth', 'active', 'role:owner,barber'])
             ->group(function () {
                 Route::get('/configuracion/reglas', 'edit')->name('settings.rules');
                 Route::put('/configuracion/reglas', 'update')->name('settings.rules.update');
+            });
+
+        // Servicios (HU-07): solo el dueño.
+        Route::middleware('can:manage-barbershop')
+            ->controller(ServiceController::class)
+            ->prefix('servicios')
+            ->name('services.')
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/nuevo', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{service}/editar', 'edit')->name('edit');
+                Route::put('/{service}', 'update')->name('update');
+                Route::patch('/{service}/estado', 'toggleStatus')->name('status');
+                Route::patch('/{service}/mover', 'move')->name('move');
             });
     });
 

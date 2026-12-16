@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\UserRole;
 use App\Models\Barbershop;
+use App\Models\Service;
 use App\Models\User;
 use App\Services\ImageResizer;
 use GdImage;
@@ -51,6 +52,7 @@ class DevSeeder extends Seeder
         );
 
         $this->seedImages($active);
+        $this->seedServices($active);
 
         $suspended = Barbershop::updateOrCreate(
             ['slug' => 'barberia-suspendida'],
@@ -75,6 +77,32 @@ class DevSeeder extends Seeder
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]);
+        }
+    }
+
+    /** Servicios de El Tano (HU-07); "Color" queda inactivo para ver cómo se muestra. */
+    private function seedServices(Barbershop $barbershop): void
+    {
+        $services = [
+            ['Corte', 30, 12000, 'Con máquina o tijera, lavado incluido.', true],
+            ['Corte + barba', 45, 16000, 'El combo de siempre.', true],
+            ['Barba', 20, 7000, 'Perfilado y arreglo con navaja.', true],
+            ['Corte niño', 30, 9000, 'Hasta 12 años.', true],
+            ['Afeitado con toalla caliente', 30, 9000, 'Afeitado clásico a navaja.', true],
+            ['Color', 90, 25000, 'Mechitas o color completo.', false],
+        ];
+
+        foreach ($services as $position => [$name, $minutes, $price, $description, $active]) {
+            Service::withoutGlobalScopes()->updateOrCreate(
+                ['barbershop_id' => $barbershop->id, 'name' => $name],
+                [
+                    'duration_minutes' => $minutes,
+                    'price' => $price,
+                    'description' => $description,
+                    'is_active' => $active,
+                    'sort_order' => $position + 1,
+                ],
+            );
         }
     }
 

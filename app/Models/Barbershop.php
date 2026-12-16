@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Models\Scopes\BarbershopScope;
 use Database\Factories\BarbershopFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -51,6 +52,12 @@ class Barbershop extends Model
     protected function coverUrl(): Attribute
     {
         return Attribute::get(fn () => $this->cover_path ? asset('storage/'.$this->cover_path) : null);
+    }
+
+    /** Servicios (sin el global scope: la relación ya filtra por esta barbería). */
+    public function services(): HasMany
+    {
+        return $this->hasMany(Service::class)->withoutGlobalScope(BarbershopScope::class);
     }
 
     /** Dueño de la barbería (el que se crea en el alta, HU-03). */

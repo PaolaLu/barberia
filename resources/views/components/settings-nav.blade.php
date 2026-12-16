@@ -3,6 +3,7 @@
     $tabs = [
         ['route' => 'panel.settings', 'label' => 'Datos', 'active' => request()->routeIs('panel.settings', 'panel.settings.update')],
         ['route' => 'panel.settings.rules', 'label' => 'Reglas de reserva', 'active' => request()->routeIs('panel.settings.rules*')],
+        ['route' => 'panel.services.index', 'label' => 'Servicios', 'active' => request()->routeIs('panel.services.*')],
     ];
 @endphp
 
