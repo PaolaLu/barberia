@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\Barber;
 use App\Models\Barbershop;
 use App\Models\Service;
+use App\Models\TimeOff;
 use App\Models\User;
 use App\Services\ImageResizer;
 use GdImage;
@@ -126,6 +127,36 @@ class DevSeeder extends Seeder
         }
 
         $this->seedSchedules($barbershop);
+        $this->seedTimeOffs($barbershop);
+    }
+
+    /**
+     * Bloqueos de ejemplo (HU-10), con fechas relativas a hoy para que siempre
+     * haya próximos: un feriado, vacaciones de Lucas, Nico al médico y uno pasado.
+     */
+    private function seedTimeOffs(Barbershop $barbershop): void
+    {
+        TimeOff::withoutGlobalScopes()->where('barbershop_id', $barbershop->id)->delete();
+
+        $barbers = Barber::withoutGlobalScopes()->where('barbershop_id', $barbershop->id)->pluck('id', 'name');
+        $today = today();
+
+        $timeOffs = [
+            [null, $today->copy()->addDays(10), $today->copy()->addDays(11), 'Feriado'],
+            [$barbers['Lucas Fernández'], $today->copy()->addDays(21), $today->copy()->addDays(28), 'Vacaciones'],
+            [$barbers['Nico Díaz'], $today->copy()->addDay()->setTime(15, 0), $today->copy()->addDay()->setTime(17, 0), 'Médico'],
+            [$barbers['Marcelo Gómez'], $today->copy()->subDays(30), $today->copy()->subDays(29), 'Trámite'],
+        ];
+
+        foreach ($timeOffs as [$barberId, $start, $end, $reason]) {
+            (new TimeOff)->forceFill([
+                'barbershop_id' => $barbershop->id,
+                'barber_id' => $barberId,
+                'starts_at' => $start,
+                'ends_at' => $end,
+                'reason' => $reason,
+            ])->save();
+        }
     }
 
     /** Horario semanal de los barberos de El Tano (HU-09), con descanso al mediodía. */

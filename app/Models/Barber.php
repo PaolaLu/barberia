@@ -47,6 +47,12 @@ class Barber extends Model
             ->orderBy('sort_order')->orderBy('services.id');
     }
 
+    /** Bloqueos propios (HU-10). Los de toda la barbería tienen barber_id null. */
+    public function timeOffs(): HasMany
+    {
+        return $this->hasMany(TimeOff::class)->withoutGlobalScope(BarbershopScope::class);
+    }
+
     /** Horario semanal: tramos ordenados por día y hora (HU-09). */
     public function schedules(): HasMany
     {

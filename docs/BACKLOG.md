@@ -18,7 +18,7 @@
 | HU-07 | Servicios ✅ | Configuración | 2 |
 | HU-08 | Barberos ✅ | Configuración | 3 |
 | HU-09 | Horario semanal del barbero ✅ | Agenda | 3 |
-| HU-10 | Bloqueos de agenda | Agenda | 2 |
+| HU-10 | Bloqueos de agenda ✅ | Agenda | 2 |
 | HU-11 | Cálculo de horarios disponibles | Reserva | 5 |
 | HU-12 | Reserva pública en 4 pasos | Reserva | 8 |
 | HU-13 | Sin doble reserva + anti-abuso | Reserva | 5 |
@@ -128,7 +128,9 @@
 - **Dado** tramos que se superponen o con fin antes del inicio, **cuando** guardo, **entonces** veo un error.
 - Botón "copiar a todos los días" para cargarlo rápido desde el celular.
 
-### HU-10 — Bloqueos de agenda (2 pts)
+### HU-10 — Bloqueos de agenda (2 pts) ✅
+> **Hecha (Sprint 1).** `/panel/bloqueos`: de un barbero o de toda la barbería, de día completo o por horas (puede abarcar varios días), con motivo opcional. Lista con los próximos primero y los pasados ocultos ("Ver pasados"). El dueño gestiona todos; el barbero carga y borra solo los suyos y ve los de toda la barbería. Sin edición: se borra y se vuelve a cargar (D-31). **Queda para después:** que no se ofrezcan horarios bloqueados (HU-11) y el aviso con los turnos reales del período (`FindAffectedAppointments`, HU-12; la pantalla del aviso ya está).
+
 **Como** dueño o barbero **quiero** bloquear días u horas **para** cubrir vacaciones, feriados o imprevistos.
 
 - **Dado** un bloqueo de un barbero del 10 al 20/1, **cuando** un cliente mira esas fechas, **entonces** ese barbero no tiene horarios.
