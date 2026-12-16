@@ -64,5 +64,6 @@ Al cerrar cada sprint, actualizar `docs/MARKETING.md`. Al final del proyecto se 
 ## Estado actual
 - Sprint: 1
 - Historia en curso: —
-- Último hecho: HU-01 base multi-barbería y aislamiento (trait + global scope que falla cerrado, middlewares por usuario y por slug, 14 tests). Ver D-24.
-- Próximo paso: HU-02 login, roles y recuperar contraseña (decidir D-20 y D-21; agregar `users.role` e `is_active`). Página "no disponible" para barbería suspendida en HU-04.
+- Último hecho: HU-01 base multi-barbería y aislamiento ✅ terminada (trait + global scope que falla cerrado, middlewares por usuario y por slug, 14 tests en verde). Ver D-24. Repo en GitHub (`main` + `feature/multi-barberia`). Tests con PHPUnit (D-21).
+- Próximo paso: HU-02 login, roles y recuperar contraseña (decidir D-20; agregar `users.role` e `is_active`). Página "no disponible" para barbería suspendida en HU-04.
+- Nota local: correr Pint y tests con el PHP 8.3 de Laragon (`php` del PATH apunta al 8.2 de XAMPP).
