@@ -60,6 +60,12 @@ class Barbershop extends Model
         return $this->hasMany(Service::class)->withoutGlobalScope(BarbershopScope::class);
     }
 
+    /** Barberos (sin el global scope: la relación ya filtra por esta barbería). */
+    public function barbers(): HasMany
+    {
+        return $this->hasMany(Barber::class)->withoutGlobalScope(BarbershopScope::class);
+    }
+
     /** Dueño de la barbería (el que se crea en el alta, HU-03). */
     public function owner(): HasOne
     {

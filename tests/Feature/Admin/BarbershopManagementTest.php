@@ -5,7 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Enums\UserRole;
 use App\Models\Barbershop;
 use App\Models\User;
-use App\Notifications\OwnerWelcomeNotification;
+use App\Notifications\WelcomeNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -80,7 +80,7 @@ class BarbershopManagementTest extends TestCase
         $this->assertTrue($owner->is_active);
         $this->assertNull($owner->email_verified_at);
 
-        Notification::assertSentTo($owner, OwnerWelcomeNotification::class);
+        Notification::assertSentTo($owner, WelcomeNotification::class);
     }
 
     public function test_welcome_email_is_in_spanish_and_links_to_password_screen(): void
@@ -89,7 +89,7 @@ class BarbershopManagementTest extends TestCase
 
         $owner = User::where('email', 'pepe@example.com')->firstOrFail();
 
-        Notification::assertSentTo($owner, OwnerWelcomeNotification::class, function ($notification) use ($owner) {
+        Notification::assertSentTo($owner, WelcomeNotification::class, function ($notification) use ($owner) {
             $mail = $notification->toMail($owner);
 
             return $mail->actionText === 'Crear mi contraseña'
@@ -181,7 +181,7 @@ class BarbershopManagementTest extends TestCase
 
         $owner = User::where('email', 'pepe@example.com')->firstOrFail();
         $token = null;
-        Notification::assertSentTo($owner, OwnerWelcomeNotification::class, function ($n) use (&$token) {
+        Notification::assertSentTo($owner, WelcomeNotification::class, function ($n) use (&$token) {
             $token = $n->token;
 
             return true;
@@ -214,7 +214,7 @@ class BarbershopManagementTest extends TestCase
             ->post(route('admin.barbershops.invitation', $barbershop))
             ->assertSessionHas('status', 'Le reenviamos la invitación a pepe@example.com.');
 
-        Notification::assertSentToTimes($barbershop->owner, OwnerWelcomeNotification::class, 2);
+        Notification::assertSentToTimes($barbershop->owner, WelcomeNotification::class, 2);
 
         $barbershop->owner->forceFill(['email_verified_at' => now()])->save();
 

@@ -4,11 +4,13 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
+use App\Models\Scopes\BarbershopScope;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -24,6 +26,12 @@ class User extends Authenticatable
     public function barbershop(): BelongsTo
     {
         return $this->belongsTo(Barbershop::class);
+    }
+
+    /** Ficha de barbero (barbero invitado o dueño que también atiende), si tiene. */
+    public function barberProfile(): HasOne
+    {
+        return $this->hasOne(Barber::class)->withoutGlobalScope(BarbershopScope::class);
     }
 
     public function hasRole(UserRole ...$roles): bool

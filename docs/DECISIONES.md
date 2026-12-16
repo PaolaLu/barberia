@@ -35,6 +35,7 @@
 | D-26 | `storage:link` en Hostinger: habilitar `symlink` o `ln -s`; plan B sin enlace | ✅ Aceptada |
 | D-27 | Reglas de reserva con opciones fijas | ✅ Aceptada |
 | D-28 | Servicios: precio en pesos enteros, desactivar sin borrar, orden con flechas | ✅ Aceptada |
+| D-29 | Barberos: ficha separada del usuario, el dueño puede atender, desactivar bloquea el login | ✅ Aceptada |
 
 ---
 
@@ -144,7 +145,7 @@
 - **Pendiente:** los tests corren en SQLite en memoria; para probar el `lockForUpdate` real (HU-13) puede hacer falta MySQL.
 
 ### D-25 — Invitación al dueño con el reset de Fortify (2026-12-16)
-- **Decisión:** al dar de alta una barbería (HU-03), el dueño se crea con una contraseña aleatoria y recibe un email de bienvenida (`OwnerWelcomeNotification`) con un token del broker de contraseñas de Fortify. El link abre la misma pantalla "Nueva contraseña" de "olvidé mi contraseña". Sin pantallas, tablas ni paquetes nuevos.
+- **Decisión:** al dar de alta una barbería (HU-03), el dueño se crea con una contraseña aleatoria y recibe un email de bienvenida (`WelcomeNotification`, que también usan los barberos en HU-08) con un token del broker de contraseñas de Fortify. El link abre la misma pantalla "Nueva contraseña" de "olvidé mi contraseña". Sin pantallas, tablas ni paquetes nuevos.
 - **Vencimiento:** el token vence a los **60 minutos** (igual que "olvidé mi contraseña"). No se alarga para no debilitar la recuperación de contraseña. Si vence, el superadmin toca **"Reenviar invitación"** en el listado (crear un token nuevo invalida el anterior) o el dueño usa "Olvidé mi contraseña".
 - **Invitación pendiente = `email_verified_at` vacío.** `ResetUserPassword` lo completa al definir la contraseña (usar el link prueba que el email es suyo). Así no hace falta una columna nueva. "Reenviar invitación" solo aparece y solo funciona mientras está vacío.
 - **Email sincrónico:** por ahora se manda en el mismo request (como el de Fortify). Pasarlo a la cola `database` cuando esté el cron (D-13).
@@ -166,9 +167,17 @@
 ### D-28 — Servicios: pesos enteros, sin borrar, orden con flechas (2026-12-16)
 - **Precio en pesos enteros:** la UI pide y muestra pesos sin centavos ("$ 12.500"); la columna sigue siendo `decimal(10,2)` (modelo de datos) y el modelo la castea a entero. Se acepta "12.500", "$ 12500" o "1.250.000" (el punto solo como separador de miles); "12500,50" o "12500.5" son error con el mensaje "Escribí el precio en pesos, sin centavos." El campo es de texto con `inputmode="numeric"` (teclado numérico en el celular) para que el servidor pueda explicar el error.
 - **Desactivar, no borrar:** un servicio inactivo no se ofrece en la reserva pero sigue existiendo, así los turnos viejos nunca pierden su servicio (y conservan su precio por D-17).
-- **Orden con flechas ↑ ↓** (sin JS ni arrastrar): más fácil en el celular. `MoveService` renumera la lista 1, 2, 3… dentro de una transacción.
+- **Orden con flechas ↑ ↓** (sin JS ni arrastrar): más fácil en el celular. `MoveInOrder` (común a servicios y barberos) renumera la lista 1, 2, 3… dentro de una transacción.
 - **Nombre único por barbería** (índice `unique(barbershop_id, name)` + validación). Duración 15–240 min, de a 5.
 - **Aislamiento:** `Service` usa `BelongsToBarbershop`; un servicio de otra barbería da 404 (el scope corre antes de resolver la URL, D-24) y `ServicePolicy` lo confirma.
+
+### D-29 — Barberos (2026-12-16)
+- **Ficha separada del usuario:** `barbers` (con global scope) tiene `user_id` opcional y único. Un barbero puede no tener acceso al panel; si se le carga un email se crea un usuario `barber` y recibe la invitación de D-25 (`SendInvitation` + `WelcomeNotification`, ahora comunes a dueños y barberos).
+- **El dueño también puede atender:** "Yo también atiendo" crea su ficha vinculada a su propio usuario; sigue siendo `owner` (no se le cambia el rol ni se le manda invitación). Una sola ficha por usuario.
+- **Desactivar sin borrar:** no se ofrece en la reserva (HU-11/12) y conserva sus turnos. Su usuario `barber` queda con `is_active = false` (no entra al panel; se reactiva junto con la ficha). El dueño que atiende **no** pierde el acceso.
+- **Email no editable** si ya tiene usuario (pendiente en el backlog). Se puede reenviar la invitación mientras no haya creado su contraseña.
+- **Servicios:** pivote `barber_service`; la validación solo acepta servicios de la propia barbería. Un barbero activo hace al menos uno.
+- **Reuso:** foto con `ImageResizer` (600×600, WebP) mediante el trait `ReplacesImages` (también lo usa HU-05); orden con `MoveInOrder` (también servicios).
 ---
 
 ## Pendientes

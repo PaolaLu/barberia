@@ -64,7 +64,7 @@ Al cerrar cada sprint, actualizar `docs/MARKETING.md`. Al final del proyecto se 
 ## Estado actual
 - Sprint: 1
 - Historia en curso: —
-- Último hecho: HU-07 servicios ✅ (tabla `services` con global scope, `/panel/servicios` solo dueño: crear, editar, desactivar y ordenar con flechas; pesos enteros; sin borrar; 85 tests). Ver D-28. Antes: HU-06 reglas de reserva (D-27), HU-05 datos e imagen (D-18, D-26), HU-03 alta (D-25), HU-04 en parte, HU-02 login (D-20), HU-01 multi-barbería (D-24).
-- Datos locales: `php artisan db:seed` corre `DevSeeder` (solo con `APP_ENV=local`): superadmin@, dueno@, barbero@ y suspendido@barberia.test, todos con contraseña `password`; Barbería El Tano con datos completos, reglas por defecto, 6 servicios (uno inactivo) y logo/portada dibujados con GD. Requiere `php artisan storage:link` una vez. Los emails van a `storage/logs` (`MAIL_MAILER=log`).
-- Próximo paso: HU-08 barberos (foto, servicios que realiza).
+- Último hecho: HU-08 barberos ✅ (tablas `barbers` + `barber_service`, `/panel/barberos` solo dueño: alta con foto, servicios y email opcional con invitación; "Yo también atiendo"; desactivar bloquea el login del barbero, no el del dueño; `SendInvitation`/`WelcomeNotification`, `ReplacesImages` y `MoveInOrder` reutilizables; 101 tests). Ver D-29. Antes: HU-07 servicios (D-28), HU-06 reglas (D-27), HU-05 datos e imagen (D-18, D-26), HU-03 alta (D-25), HU-04 en parte, HU-02 login (D-20), HU-01 multi-barbería (D-24).
+- Datos locales: `php artisan db:seed` corre `DevSeeder` (solo con `APP_ENV=local`): superadmin@, dueno@, barbero@ y suspendido@barberia.test, todos con contraseña `password`; Barbería El Tano con datos completos, reglas por defecto, 6 servicios (uno inactivo), 3 barberos con foto (Lucas = barbero@, Marcelo = el dueño que también atiende, Nico sin usuario) y logo/portada dibujados con GD. Requiere `php artisan storage:link` una vez. Los emails van a `storage/logs` (`MAIL_MAILER=log`).
+- Próximo paso: HU-09 horario semanal del barbero.
 - Nota local: correr Pint y tests con el PHP 8.3 de Laragon (`php` del PATH apunta al 8.2 de XAMPP).

@@ -16,7 +16,7 @@
 | HU-05 | Datos e imagen de la barbería ✅ | Configuración | 3 |
 | HU-06 | Reglas de reserva ✅ | Configuración | 1 |
 | HU-07 | Servicios ✅ | Configuración | 2 |
-| HU-08 | Barberos | Configuración | 3 |
+| HU-08 | Barberos ✅ | Configuración | 3 |
 | HU-09 | Horario semanal del barbero | Agenda | 3 |
 | HU-10 | Bloqueos de agenda | Agenda | 2 |
 | HU-11 | Cálculo de horarios disponibles | Reserva | 5 |
@@ -105,7 +105,10 @@
 - **Dado** un servicio desactivado, **cuando** un cliente reserva, **entonces** no lo ve; los turnos ya tomados se mantienen.
 - **Dado** que cambio el precio, **cuando** miro un turno viejo, **entonces** conserva el precio que tenía.
 
-### HU-08 — Barberos (3 pts)
+### HU-08 — Barberos (3 pts) ✅
+> **Hecha (Sprint 1).** `/panel/barberos` (solo dueño): alta con foto, presentación y servicios; email opcional que crea el usuario `barber` con invitación (D-25); "Yo también atiendo" para el dueño; desactivar sin borrar (bloquea el login del barbero, no el del dueño); orden con flechas (D-29). "Aparece en el sitio" se completa con HU-20 y "no aparece al reservar" con HU-11/12.
+> **Pendiente (versión futura):** cambiar el email de un barbero que ya tiene usuario. Hoy se muestra de solo lectura; se puede reenviar la invitación.
+
 **Como** dueño **quiero** cargar a mis barberos con foto y los servicios que hacen **para** que el cliente elija con quién atenderse.
 
 - **Dado** que soy dueño, **cuando** creo un barbero con nombre, foto y servicios, **entonces** aparece en el sitio y solo se ofrece para esos servicios.

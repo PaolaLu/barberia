@@ -28,12 +28,15 @@ Dueños/as de barberías que hoy dan turnos por WhatsApp, por teléfono o en cua
 | 1 | Tu marca: logo, portada y color | Tu barbería se ve con tu identidad; subís las fotos desde el celular y quedan livianas solas |
 | 1 | Reglas de reserva a tu medida | Vos decidís con cuánta anticipación te reservan, hasta cuándo pueden cancelar y cada cuánto das turnos |
 | 1 | Tus servicios con precio y duración | Cargás cortes, barba y combos con su precio; los ordenás como quieras y pausás los que no hacés |
+| 1 | Tu equipo con foto | Cada barbero con su foto y los servicios que hace; tus clientes eligen con quién atenderse |
+| 1 | Cada barbero con su acceso | Le llega un email y entra desde el celular; si alguien deja de trabajar, lo pausás y listo |
 | 1 | Todos tus datos en un lugar | WhatsApp, Instagram, dirección con mapa y horarios listos para que tus clientes te encuentren |
 
 ## Pantallas clave para mostrar (capturas / escenas de video)
 | Pantalla | URL demo | Qué mostrar |
 |---|---|---|
 | Ingreso desde el celular | /login | Login simple, botones grandes |
+| Equipo de barberos | /panel/barberos | Lucas, Marcelo (dueño que también corta) y Nico con sus fotos |
 | Lista de servicios | /panel/servicios | Servicios de El Tano con precio, duración y flechas para ordenar |
 | Datos de la barbería en el celular | /panel/configuracion | Logo y portada de El Tano, color, horarios |
 | Email de bienvenida | (email) | "Tu cuenta está lista" + botón "Crear mi contraseña" |

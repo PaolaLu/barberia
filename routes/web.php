@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BarbershopController;
+use App\Http\Controllers\Panel\BarberController;
 use App\Http\Controllers\Panel\BarbershopSettingsController;
 use App\Http\Controllers\Panel\BookingRulesController;
 use App\Http\Controllers\Panel\ServiceController;
@@ -47,6 +48,23 @@ Route::middleware(['auth', 'active', 'role:owner,barber'])
                 Route::put('/{service}', 'update')->name('update');
                 Route::patch('/{service}/estado', 'toggleStatus')->name('status');
                 Route::patch('/{service}/mover', 'move')->name('move');
+            });
+
+        // Barberos (HU-08): solo el dueño.
+        Route::middleware('can:manage-barbershop')
+            ->controller(BarberController::class)
+            ->prefix('barberos')
+            ->name('barbers.')
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/nuevo', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::post('/yo', 'addMe')->name('add-me');
+                Route::get('/{barber}/editar', 'edit')->name('edit');
+                Route::put('/{barber}', 'update')->name('update');
+                Route::patch('/{barber}/estado', 'toggleStatus')->name('status');
+                Route::patch('/{barber}/mover', 'move')->name('move');
+                Route::post('/{barber}/invitacion', 'resendInvitation')->name('invitation');
             });
     });
 

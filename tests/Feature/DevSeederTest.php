@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Barber;
 use App\Models\Barbershop;
 use App\Models\Service;
 use Database\Seeders\DevSeeder;
@@ -104,5 +105,21 @@ class DevSeederTest extends TestCase
         $this->assertSame('Corte', $services->first()->name);
         $this->assertSame(12000, $services->first()->price);
         $this->assertFalse($services->firstWhere('name', 'Color')->is_active);
+    }
+
+    public function test_demo_barbershop_has_three_barbers_with_photos(): void
+    {
+        $this->seedAsLocal();
+        $this->seedAsLocal();
+
+        $barbershop = Barbershop::where('slug', 'barberia-el-tano')->firstOrFail();
+        $barbers = Barber::withoutGlobalScopes()->with('user', 'services')->where('barbershop_id', $barbershop->id)->orderBy('sort_order')->get();
+
+        $this->assertSame(['Lucas Fernández', 'Marcelo Gómez', 'Nico Díaz'], $barbers->pluck('name')->all());
+        $this->assertSame('barbero@barberia.test', $barbers[0]->user->email);
+        $this->assertSame('dueno@barberia.test', $barbers[1]->user->email);
+        $this->assertNull($barbers[2]->user_id);
+        $this->assertTrue($barbers->every(fn ($b) => $b->services->isNotEmpty() && Storage::disk('public')->exists($b->photo_path)));
+        $this->assertCount(3, Storage::disk('public')->files('barbershops/'.$barbershop->id.'/barbers'));
     }
 }
