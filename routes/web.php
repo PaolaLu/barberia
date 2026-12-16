@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\BarbershopController;
 use App\Http\Controllers\Panel\BarberController;
+use App\Http\Controllers\Panel\BarberScheduleController;
 use App\Http\Controllers\Panel\BarbershopSettingsController;
 use App\Http\Controllers\Panel\BookingRulesController;
 use App\Http\Controllers\Panel\ServiceController;
@@ -66,6 +67,17 @@ Route::middleware(['auth', 'active', 'role:owner,barber'])
                 Route::patch('/{barber}/mover', 'move')->name('move');
                 Route::post('/{barber}/invitacion', 'resendInvitation')->name('invitation');
             });
+
+        // Horario semanal (HU-09): lo edita el dueño; el barbero ve el suyo en /mi-horario.
+        Route::middleware('can:manage-barbershop')
+            ->controller(BarberScheduleController::class)
+            ->prefix('barberos')
+            ->name('barbers.schedule.')
+            ->group(function () {
+                Route::get('/{barber}/horario', 'edit')->name('edit');
+                Route::put('/{barber}/horario', 'update')->name('update');
+            });
+        Route::get('/mi-horario', [BarberScheduleController::class, 'mine'])->name('my-schedule');
     });
 
 // Panel del superadmin (HU-03 / HU-04).

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\SaveBarberSchedule;
 use App\Enums\UserRole;
 use App\Models\Barber;
 use App\Models\Barbershop;
@@ -122,6 +123,28 @@ class DevSeeder extends Seeder
             ])->save();
 
             $barber->services()->sync($services->only($serviceNames)->values());
+        }
+
+        $this->seedSchedules($barbershop);
+    }
+
+    /** Horario semanal de los barberos de El Tano (HU-09), con descanso al mediodía. */
+    private function seedSchedules(Barbershop $barbershop): void
+    {
+        $split = static fn (array $days, array $slots) => array_fill_keys($days, $slots);
+
+        $schedules = [
+            'Lucas Fernández' => $split([1, 2, 3, 4, 5], [['10:00', '14:00'], ['15:00', '20:00']]) + [6 => [['09:00', '14:00']]],
+            'Marcelo Gómez' => $split([2, 3, 4, 5, 6], [['09:00', '13:00'], ['14:00', '19:00']]),
+            'Nico Díaz' => $split([1, 2, 3, 4, 5, 6], [['12:00', '20:00']]),
+        ];
+
+        $barbers = Barber::withoutGlobalScopes()->where('barbershop_id', $barbershop->id)->pluck('id', 'name');
+        $save = app(SaveBarberSchedule::class);
+
+        foreach ($schedules as $name => $week) {
+            $week = array_map(fn ($slots) => array_map(fn ($s) => ['start' => $s[0], 'end' => $s[1]], $slots), $week);
+            $save->handle(Barber::withoutGlobalScopes()->findOrFail($barbers[$name]), $week);
         }
     }
 

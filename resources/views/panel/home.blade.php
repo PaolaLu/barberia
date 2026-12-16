@@ -11,5 +11,11 @@
                 </div>
             </div>
         @endcan
+
+        @if (auth()->user()->hasRole(App\Enums\UserRole::Barber))
+            <div class="mt-4">
+                <x-button variant="secondary" :href="route('panel.my-schedule')">Mi horario</x-button>
+            </div>
+        @endif
     </div>
 </x-layouts.panel>

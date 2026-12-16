@@ -17,7 +17,7 @@
 | HU-06 | Reglas de reserva ✅ | Configuración | 1 |
 | HU-07 | Servicios ✅ | Configuración | 2 |
 | HU-08 | Barberos ✅ | Configuración | 3 |
-| HU-09 | Horario semanal del barbero | Agenda | 3 |
+| HU-09 | Horario semanal del barbero ✅ | Agenda | 3 |
 | HU-10 | Bloqueos de agenda | Agenda | 2 |
 | HU-11 | Cálculo de horarios disponibles | Reserva | 5 |
 | HU-12 | Reserva pública en 4 pasos | Reserva | 8 |
@@ -118,7 +118,9 @@
 
 ## Épica: Agenda
 
-### HU-09 — Horario semanal del barbero (3 pts)
+### HU-09 — Horario semanal del barbero (3 pts) ✅
+> **Hecha (Sprint 1).** `/panel/barberos/{barbero}/horario` (solo dueño): por día "Atiende", hasta 4 horarios (el hueco es el descanso), "Copiar a lunes a viernes" y "Copiar a todos los días". Valida formato, minutos de a 5, inicio antes del fin y que no se pisen. El barbero ve el suyo en "Mi horario" (solo lectura). Que no se ofrezcan turnos fuera del horario se completa con el cálculo de disponibilidad (HU-11/12) (D-30).
+
 **Como** dueño **quiero** definir los días y horarios de cada barbero, con descansos y francos, **para** que solo se ofrezcan turnos cuando realmente trabaja.
 
 - **Dado** un barbero, **cuando** cargo para el lunes los tramos 09:00–13:00 y 14:00–20:00, **entonces** no se ofrecen turnos entre 13 y 14.

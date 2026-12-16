@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Barbero de una barbería (HU-08). Filtrado por barbería (global scope).
@@ -44,6 +45,30 @@ class Barber extends Model
         return $this->belongsToMany(Service::class)
             ->withoutGlobalScope(BarbershopScope::class)
             ->orderBy('sort_order')->orderBy('services.id');
+    }
+
+    /** Horario semanal: tramos ordenados por día y hora (HU-09). */
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(BarberSchedule::class)
+            ->withoutGlobalScope(BarbershopScope::class)
+            ->orderBy('weekday')->orderBy('start_time');
+    }
+
+    /**
+     * Resumen por día para mostrar: "10:00 a 14:00 y 15:00 a 20:00", o null si no atiende.
+     *
+     * @return array<int, ?string>
+     */
+    public function weekSummary(): array
+    {
+        $byDay = $this->schedules->groupBy('weekday');
+
+        return collect(BarberSchedule::DAYS)->map(function ($label, $day) use ($byDay) {
+            $ranges = $byDay->get($day)?->map(fn ($slot) => "{$slot->start} a {$slot->end}");
+
+            return $ranges?->isNotEmpty() ? $ranges->join(', ', ' y ') : null;
+        })->all();
     }
 
     /** @param  Builder<Barber>  $query */

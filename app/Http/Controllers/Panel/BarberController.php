@@ -28,7 +28,7 @@ class BarberController extends Controller
         Gate::authorize('viewAny', Barber::class);
 
         return view('panel.barbers.index', [
-            'barbers' => Barber::with(['user', 'services'])->ordered()->get(),
+            'barbers' => Barber::with(['user', 'services'])->withCount('schedules')->ordered()->get(),
             'ownerIsBarber' => Barber::where('user_id', $request->user()->id)->exists(),
         ]);
     }

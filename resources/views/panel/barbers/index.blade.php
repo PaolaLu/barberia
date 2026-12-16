@@ -64,11 +64,16 @@
                                 @elseif (! $barber->user_id)
                                     <p class="mt-1 text-sm text-zinc-500">Sin acceso al panel.</p>
                                 @endif
+
+                                @if ($barber->is_active && $barber->schedules_count === 0)
+                                    <p class="mt-1 text-sm font-medium text-amber-700">Sin horario: no va a tener turnos.</p>
+                                @endif
                             </div>
                         </div>
 
                         <div class="mt-3 flex flex-wrap gap-2">
                             <x-button variant="secondary" :full="false" :href="route('panel.barbers.edit', $barber)">Editar</x-button>
+                            <x-button variant="secondary" :full="false" :href="route('panel.barbers.schedule.edit', $barber)">Horario</x-button>
 
                             <form method="POST" action="{{ route('panel.barbers.status', $barber) }}">
                                 @csrf
