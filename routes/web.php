@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\BarbershopController;
+use App\Http\Controllers\Panel\BarbershopSettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -17,9 +18,12 @@ Route::middleware(['auth', 'active', 'role:owner,barber'])
         Route::view('/', 'panel.home')->name('home');
 
         // Configuración de la barbería: solo el dueño (HU-05 en adelante).
-        Route::view('/configuracion', 'panel.settings')
-            ->middleware('can:manage-barbershop')
-            ->name('settings');
+        Route::middleware('can:manage-barbershop')
+            ->controller(BarbershopSettingsController::class)
+            ->group(function () {
+                Route::get('/configuracion', 'edit')->name('settings');
+                Route::put('/configuracion', 'update')->name('settings.update');
+            });
     });
 
 // Panel del superadmin (HU-03 / HU-04).

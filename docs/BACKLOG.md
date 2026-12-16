@@ -13,7 +13,7 @@
 | HU-02 | Login, roles y recuperar contraseña | Acceso | 3 |
 | HU-03 | Superadmin da de alta una barbería ✅ | Superadmin | 3 |
 | HU-04 | Superadmin suspende / reactiva 🟡 en parte | Superadmin | 2 |
-| HU-05 | Datos e imagen de la barbería | Configuración | 3 |
+| HU-05 | Datos e imagen de la barbería ✅ | Configuración | 3 |
 | HU-06 | Reglas de reserva | Configuración | 1 |
 | HU-07 | Servicios | Configuración | 2 |
 | HU-08 | Barberos | Configuración | 3 |
@@ -79,7 +79,9 @@
 
 ## Épica: Configuración
 
-### HU-05 — Datos e imagen de la barbería (3 pts)
+### HU-05 — Datos e imagen de la barbería (3 pts) ✅
+> **Hecha (Sprint 1).** Pantalla `/panel/configuracion` (solo dueño). Imágenes achicadas con GD a WebP (D-18). Se ven en el sitio cuando exista (HU-20).
+
 **Como** dueño **quiero** cargar los datos, logo, portada y color de mi barbería **para** que mi sitio se vea con mi marca.
 
 - **Dado** que soy dueño, **cuando** guardo nombre, dirección, WhatsApp, redes, descripción y horario informativo, **entonces** se ven en mi sitio público.

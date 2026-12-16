@@ -5,8 +5,11 @@ namespace Database\Seeders;
 use App\Enums\UserRole;
 use App\Models\Barbershop;
 use App\Models\User;
+use App\Services\ImageResizer;
+use GdImage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Datos para probar en local. Nunca corre fuera de APP_ENV=local.
@@ -24,8 +27,24 @@ class DevSeeder extends Seeder
 
         $active = Barbershop::updateOrCreate(
             ['slug' => 'barberia-el-tano'],
-            ['name' => 'Barbería El Tano', 'primary_color' => '#C8102E', 'is_active' => true],
+            [
+                'name' => 'Barbería El Tano',
+                'primary_color' => '#C8102E',
+                'is_active' => true,
+                'phone' => '011 4321-5678',
+                'whatsapp' => '5491122334455',
+                'email' => 'hola@eltano.example',
+                'address' => 'Av. Corrientes 1234',
+                'city' => 'CABA',
+                'maps_url' => 'https://maps.google.com/?q=Av.+Corrientes+1234,+CABA',
+                'instagram_url' => 'https://instagram.com/barberiaeltano',
+                'facebook_url' => 'https://facebook.com/barberiaeltano',
+                'description' => 'Barbería de barrio desde 1998. Cortes clásicos y modernos, barba con toalla caliente y buena charla.',
+                'opening_hours_text' => ['Lun a Vie: 10 a 20 h', 'Sáb: 9 a 14 h', 'Dom: cerrado'],
+            ],
         );
+
+        $this->seedImages($active);
 
         $suspended = Barbershop::updateOrCreate(
             ['slug' => 'barberia-suspendida'],
@@ -51,5 +70,84 @@ class DevSeeder extends Seeder
                 'email_verified_at' => now(),
             ]);
         }
+    }
+
+    /**
+     * Logo y portada de ejemplo dibujados con GD (sin bajar nada de internet).
+     * Pasan por el mismo ImageResizer que usa la app.
+     */
+    private function seedImages(Barbershop $barbershop): void
+    {
+        $disk = Storage::disk('public');
+        $disk->delete(array_filter([$barbershop->logo_path, $barbershop->cover_path]));
+
+        $images = app(ImageResizer::class);
+
+        $barbershop->update([
+            'logo_path' => $images->store($this->demoLogo(), 'barbershops/'.$barbershop->id, 'logo', 512, 512),
+            'cover_path' => $images->store($this->demoCover(), 'barbershops/'.$barbershop->id, 'cover', 1600, 900),
+        ]);
+    }
+
+    private function demoLogo(): GdImage
+    {
+        $img = $this->canvas(512, 512);
+        $red = imagecolorallocate($img, 200, 16, 46);
+        $white = imagecolorallocate($img, 255, 255, 255);
+
+        imagefilledellipse($img, 256, 256, 508, 508, $red);
+        imagefilledellipse($img, 256, 256, 450, 450, $white);
+        imagefilledellipse($img, 256, 256, 426, 426, $red);
+
+        $this->bigText($img, 'EL TANO', 5, 6, 256, 230, [255, 255, 255]);
+        $this->bigText($img, 'BARBERIA', 3, 4, 256, 320, [255, 255, 255]);
+
+        return $img;
+    }
+
+    private function demoCover(): GdImage
+    {
+        $img = imagecreatetruecolor(1600, 600);
+        imagefill($img, 0, 0, imagecolorallocate($img, 24, 24, 27));
+
+        // Franjas de poste de barbería (rojo, blanco, azul) en diagonal.
+        $colors = [
+            imagecolorallocate($img, 200, 16, 46),
+            imagecolorallocate($img, 245, 245, 245),
+            imagecolorallocate($img, 30, 64, 175),
+            imagecolorallocate($img, 245, 245, 245),
+        ];
+        for ($i = -12, $c = 0; $i < 12; $i++, $c++) {
+            $x = $i * 60;
+            imagefilledpolygon($img, [$x, 600, $x + 60, 600, $x + 660, 0, $x + 600, 0], $colors[$c % 4]);
+        }
+        imagefilledrectangle($img, 520, 0, 1600, 600, imagecolorallocate($img, 24, 24, 27));
+
+        $this->bigText($img, 'BARBERIA EL TANO', 5, 5, 1060, 250, [255, 255, 255]);
+        $this->bigText($img, 'CORTES - BARBA - DESDE 1998', 3, 3, 1060, 350, [200, 200, 205]);
+
+        return $img;
+    }
+
+    private function canvas(int $width, int $height): GdImage
+    {
+        $img = imagecreatetruecolor($width, $height);
+        imagesavealpha($img, true);
+        imagefill($img, 0, 0, imagecolorallocatealpha($img, 0, 0, 0, 127));
+        imagealphablending($img, true);
+
+        return $img;
+    }
+
+    /** Texto con la fuente interna de GD, agrandado y centrado en ($cx, $cy). */
+    private function bigText(GdImage $img, string $text, int $font, int $scale, int $cx, int $cy, array $rgb): void
+    {
+        $w = imagefontwidth($font) * strlen($text);
+        $h = imagefontheight($font);
+
+        $small = $this->canvas($w, $h);
+        imagestring($small, $font, 0, 0, $text, imagecolorallocate($small, ...$rgb));
+
+        imagecopyresized($img, $small, $cx - intdiv($w * $scale, 2), $cy - intdiv($h * $scale, 2), 0, 0, $w * $scale, $h * $scale, $w, $h);
     }
 }
