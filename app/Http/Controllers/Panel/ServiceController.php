@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Panel;
 
 use App\Actions\CreateService;
-use App\Actions\MoveService;
+use App\Actions\MoveInOrder;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Panel\ServiceRequest;
 use App\Models\Service;
@@ -65,13 +65,13 @@ class ServiceController extends Controller
             : "«{$service->name}» quedó inactivo: tus clientes ya no lo ven.");
     }
 
-    public function move(Request $request, Service $service, MoveService $moveService): RedirectResponse
+    public function move(Request $request, Service $service, MoveInOrder $moveInOrder): RedirectResponse
     {
         Gate::authorize('update', $service);
 
         $direction = $request->validate(['direction' => ['required', Rule::in(['up', 'down'])]])['direction'];
 
-        $moveService->handle($service, $direction);
+        $moveInOrder->handle($service, $direction);
 
         return back();
     }

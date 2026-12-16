@@ -7,6 +7,7 @@
                 <div class="flex flex-col gap-2 sm:flex-row">
                     <x-button variant="secondary" :href="route('panel.settings')">Configuración de la barbería</x-button>
                     <x-button variant="secondary" :href="route('panel.services.index')">Servicios</x-button>
+                    <x-button variant="secondary" :href="route('panel.barbers.index')">Barberos</x-button>
                 </div>
             </div>
         @endcan

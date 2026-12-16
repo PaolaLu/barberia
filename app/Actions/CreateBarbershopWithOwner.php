@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  */
 class CreateBarbershopWithOwner
 {
-    public function __construct(private SendOwnerInvitation $sendInvitation) {}
+    public function __construct(private SendInvitation $sendInvitation) {}
 
     /**
      * @param  array{name: string, slug: string, primary_color: string, owner_name: string, owner_email: string}  $data

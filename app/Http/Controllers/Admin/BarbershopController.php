@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\CreateBarbershopWithOwner;
-use App\Actions\SendOwnerInvitation;
+use App\Actions\SendInvitation;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreBarbershopRequest;
 use App\Models\Barbershop;
@@ -49,7 +49,7 @@ class BarbershopController extends Controller
         return back()->with('status', $message);
     }
 
-    public function resendInvitation(Barbershop $barbershop, SendOwnerInvitation $sendInvitation): RedirectResponse
+    public function resendInvitation(Barbershop $barbershop, SendInvitation $sendInvitation): RedirectResponse
     {
         $owner = $barbershop->owner;
 

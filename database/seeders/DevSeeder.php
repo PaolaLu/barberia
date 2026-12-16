@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Models\Barber;
 use App\Models\Barbershop;
 use App\Models\Service;
 use App\Models\User;
@@ -11,6 +12,7 @@ use GdImage;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Datos para probar en local. Nunca corre fuera de APP_ENV=local.
@@ -78,6 +80,59 @@ class DevSeeder extends Seeder
                 'email_verified_at' => now(),
             ]);
         }
+
+        $this->seedBarbers($active);
+    }
+
+    /**
+     * Barberos de El Tano (HU-08): Lucas con usuario, el dueño que también
+     * atiende y Nico sin acceso al panel. Fotos con su inicial, dibujadas con GD.
+     */
+    private function seedBarbers(Barbershop $barbershop): void
+    {
+        $services = Service::withoutGlobalScopes()->where('barbershop_id', $barbershop->id)->pluck('id', 'name');
+        $users = User::whereIn('email', ['barbero@barberia.test', 'dueno@barberia.test'])->pluck('id', 'email');
+
+        $barbers = [
+            ['Lucas Fernández', 'barbero@barberia.test', 'Especialista en fades y diseños.', [30, 64, 175], ['Corte', 'Corte + barba', 'Barba', 'Corte niño']],
+            ['Marcelo Gómez', 'dueno@barberia.test', 'El Tano. Más de 25 años con la tijera.', [200, 16, 46], ['Corte', 'Corte + barba', 'Barba', 'Corte niño', 'Afeitado con toalla caliente']],
+            ['Nico Díaz', null, 'Barba y afeitado clásico a navaja.', [21, 128, 61], ['Corte', 'Barba', 'Afeitado con toalla caliente']],
+        ];
+
+        $disk = Storage::disk('public');
+        $images = app(ImageResizer::class);
+
+        foreach ($barbers as $position => [$name, $email, $bio, $rgb, $serviceNames]) {
+            $barber = Barber::withoutGlobalScopes()->firstOrNew(['barbershop_id' => $barbershop->id, 'name' => $name]);
+
+            if ($barber->photo_path) {
+                $disk->delete($barber->photo_path);
+            }
+
+            $barber->forceFill([
+                'barbershop_id' => $barbershop->id,
+                'user_id' => $email ? $users[$email] : null,
+                'bio' => $bio,
+                'is_active' => true,
+                'sort_order' => $position + 1,
+            ])->save();
+
+            $barber->forceFill([
+                'photo_path' => $images->store($this->demoAvatar($name, $rgb), 'barbershops/'.$barbershop->id.'/barbers', 'barber-'.$barber->id, 600, 600),
+            ])->save();
+
+            $barber->services()->sync($services->only($serviceNames)->values());
+        }
+    }
+
+    /** Foto de ejemplo: círculo de color con la inicial. */
+    private function demoAvatar(string $name, array $rgb): GdImage
+    {
+        $img = $this->canvas(600, 600);
+        imagefilledellipse($img, 300, 300, 596, 596, imagecolorallocate($img, ...$rgb));
+        $this->bigText($img, mb_strtoupper(substr(Str::ascii($name), 0, 1)), 5, 22, 300, 300, [255, 255, 255]);
+
+        return $img;
     }
 
     /** Servicios de El Tano (HU-07); "Color" queda inactivo para ver cómo se muestra. */

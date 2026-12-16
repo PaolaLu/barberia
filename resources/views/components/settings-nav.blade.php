@@ -4,11 +4,13 @@
         ['route' => 'panel.settings', 'label' => 'Datos', 'active' => request()->routeIs('panel.settings', 'panel.settings.update')],
         ['route' => 'panel.settings.rules', 'label' => 'Reglas de reserva', 'active' => request()->routeIs('panel.settings.rules*')],
         ['route' => 'panel.services.index', 'label' => 'Servicios', 'active' => request()->routeIs('panel.services.*')],
+        ['route' => 'panel.barbers.index', 'label' => 'Barberos', 'active' => request()->routeIs('panel.barbers.*')],
     ];
 @endphp
 
-<nav aria-label="Configuración" class="-mx-4 mb-5 overflow-x-auto px-4">
-    <ul class="flex min-w-max gap-2">
+{{-- En celular las pestañas bajan de línea (no scroll): así siempre se ve la activa. --}}
+<nav aria-label="Configuración" class="mb-5">
+    <ul class="flex flex-wrap gap-2">
         @foreach ($tabs as $tab)
             <li>
                 <a href="{{ route($tab['route']) }}"
