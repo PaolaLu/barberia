@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Barber;
+use App\Models\BarberSchedule;
 use App\Models\Barbershop;
 use App\Models\Service;
 use Database\Seeders\DevSeeder;
@@ -121,5 +122,18 @@ class DevSeederTest extends TestCase
         $this->assertNull($barbers[2]->user_id);
         $this->assertTrue($barbers->every(fn ($b) => $b->services->isNotEmpty() && Storage::disk('public')->exists($b->photo_path)));
         $this->assertCount(3, Storage::disk('public')->files('barbershops/'.$barbershop->id.'/barbers'));
+    }
+
+    public function test_demo_barbers_have_weekly_schedules(): void
+    {
+        $this->seedAsLocal();
+        $this->seedAsLocal();
+
+        $lucas = Barber::withoutGlobalScopes()->with('schedules')->where('name', 'Lucas Fernández')->firstOrFail();
+
+        $this->assertCount(11, $lucas->schedules); // 5 días × 2 tramos + sábado
+        $this->assertSame('10:00 a 14:00 y 15:00 a 20:00', $lucas->weekSummary()[1]);
+        $this->assertNull($lucas->weekSummary()[7]);
+        $this->assertSame(27, BarberSchedule::withoutGlobalScopes()->count()); // 11 + 10 + 6
     }
 }

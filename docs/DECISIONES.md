@@ -36,6 +36,7 @@
 | D-27 | Reglas de reserva con opciones fijas | ✅ Aceptada |
 | D-28 | Servicios: precio en pesos enteros, desactivar sin borrar, orden con flechas | ✅ Aceptada |
 | D-29 | Barberos: ficha separada del usuario, el dueño puede atender, desactivar bloquea el login | ✅ Aceptada |
+| D-30 | Horario semanal: se guarda la semana entera, validaciones y JS propio | ✅ Aceptada |
 
 ---
 
@@ -196,3 +197,10 @@
 
 ### D-22 — Nombre comercial
 Opciones de `docs/VISION.md`: TurnoListo, Navaja, ElSillón. Chequear dominio e Instagram antes de decidir.
+
+### D-30 — Horario semanal del barbero (2026-12-16)
+- **Modelo:** `barber_schedules` (global scope) como en D-08: `weekday` ISO (1 = lunes), `start_time`, `end_time`. Varios tramos por día = descanso en el medio; día sin tramos = franco.
+- **Se guarda la semana entera:** el formulario manda los 7 días y `SaveBarberSchedule` borra y vuelve a crear los tramos del barbero en una transacción (con lock de la fila del barbero). Nunca quedan tramos sueltos ni hace falta editar tramo por tramo.
+- **Validación (servidor):** `HH:MM`, minutos de a 5, hasta 4 tramos por día, inicio antes del fin y sin superposición (`A.inicio < B.fin` y `B.inicio < A.fin`; 13:00–13:00 no choca). Un día marcado "Atiende" necesita al menos un tramo; uno que no atiende ignora lo que haya quedado cargado. No se admiten tramos que crucen la medianoche.
+- **Permisos:** el dueño edita el horario de cualquier barbero de su barbería (incluido el suyo). El barbero solo ve el propio en `/panel/mi-horario`, de solo lectura; el de otro le da 403 y uno de otra barbería da 404.
+- **Pantalla:** formulario común con JS propio chico (agregar/quitar tramo, "Atiende", copiar un día a lunes–viernes o a todos), sin Livewire ni paquetes, como el slug de HU-03. Campos `type="time"` (selector nativo en el celular) y botón Guardar fijo abajo.
