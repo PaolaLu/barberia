@@ -2,13 +2,22 @@
 
 namespace Tests\Feature;
 
+use App\Models\Barbershop;
 use Database\Seeders\DevSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DevSeederTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+    }
 
     private function seedAsLocal(): void
     {
@@ -67,5 +76,18 @@ class DevSeederTest extends TestCase
         $this->app['env'] = 'testing';
 
         $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_demo_barbershop_has_full_data_and_images(): void
+    {
+        $this->seedAsLocal();
+        $this->seedAsLocal(); // las imágenes viejas se borran, no se acumulan
+
+        $barbershop = Barbershop::where('slug', 'barberia-el-tano')->firstOrFail();
+
+        $this->assertSame('5491122334455', $barbershop->whatsapp);
+        $this->assertNotEmpty($barbershop->opening_hours_text);
+        Storage::disk('public')->assertExists([$barbershop->logo_path, $barbershop->cover_path]);
+        $this->assertCount(2, Storage::disk('public')->files('barbershops/'.$barbershop->id));
     }
 }

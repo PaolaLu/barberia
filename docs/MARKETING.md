@@ -25,11 +25,14 @@ Dueños/as de barberías que hoy dan turnos por WhatsApp, por teléfono o en cua
 | 1 | Ingreso protegido | Bloqueo automático ante intentos repetidos de adivinar la contraseña |
 | 1 | Alta de barbería en un minuto | Te damos de alta con tu dirección web y tu color, y te llega un email para crear tu contraseña y empezar |
 | 1 | Cuenta en pausa sin perder nada | Si pausás el servicio, tus datos quedan guardados; al volver, todo sigue como lo dejaste |
+| 1 | Tu marca: logo, portada y color | Tu barbería se ve con tu identidad; subís las fotos desde el celular y quedan livianas solas |
+| 1 | Todos tus datos en un lugar | WhatsApp, Instagram, dirección con mapa y horarios listos para que tus clientes te encuentren |
 
 ## Pantallas clave para mostrar (capturas / escenas de video)
 | Pantalla | URL demo | Qué mostrar |
 |---|---|---|
 | Ingreso desde el celular | /login | Login simple, botones grandes |
+| Datos de la barbería en el celular | /panel/configuracion | Logo y portada de El Tano, color, horarios |
 | Email de bienvenida | (email) | "Tu cuenta está lista" + botón "Crear mi contraseña" |
 
 ## Diferenciales

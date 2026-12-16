@@ -24,7 +24,7 @@
 | D-15 | Cliente sin cuenta; email opcional | ✅ Aceptada |
 | D-16 | Anti-abuso sin captcha: rate limit + honeypot + tope por WhatsApp | ✅ Aceptada |
 | D-17 | Precio y duración se copian al turno (snapshot) | ✅ Aceptada |
-| D-18 | Imágenes en disco `public` sin procesamiento | ✅ Aceptada |
+| D-18 | Imágenes en disco `public`, achicadas con GD (actualizada en HU-05) | ✅ Aceptada |
 | D-19 | Alcance: widget, reprogramar y theming a v1.1; sin pagos | ✅ Aceptada |
 | D-20 | Login con Fortify (base del starter kit de Livewire), sin Flux | ✅ Aceptada |
 | D-21 | PHPUnit para los tests | ✅ Aceptada |
@@ -32,6 +32,7 @@
 | D-23 | Setup: español y logs sin paquetes | ✅ Aceptada |
 | D-24 | Barbería actual: falla cerrado y antes de resolver la URL | ✅ Aceptada |
 | D-25 | Invitación al dueño con el reset de Fortify + "Reenviar invitación" | ✅ Aceptada |
+| D-26 | `storage:link` en Hostinger: habilitar `symlink` o `ln -s`; plan B sin enlace | ✅ Aceptada |
 
 ---
 
@@ -116,10 +117,12 @@
 - **Decisión:** el turno guarda `price` y `duration_minutes` al reservarse.
 - **Por qué:** si el dueño cambia un precio o una duración, los turnos ya tomados no cambian.
 
-### D-18 — Imágenes sin procesamiento (2026-12-15)
-- **Decisión:** logo, portada y fotos en el disco `public` (`storage:link` por SSH). Validación: JPG/PNG/WebP, máx. 2 MB. Sin redimensionar en el MVP.
-- **Por qué:** evita sumar un paquete de imágenes. Las fotos se muestran con tamaños fijos por CSS.
-- **Revisar si:** el sitio carga lento por fotos pesadas.
+### D-18 — Imágenes en disco `public`, achicadas con GD (2026-12-15, actualizada 2026-12-16 en HU-05)
+- **Decisión:** logo, portada y fotos en el disco `public` (ver D-26 para el enlace en Hostinger). Validación: JPG/PNG/WebP, máx. 2 MB y máx. 6000×6000 px. **Se achican con GD** (viene con PHP, sin paquetes) en `App\Services\ImageResizer`: logo hasta 512×512, portada hasta 1600×900, manteniendo la proporción y sin agrandar. Se guardan en **WebP** (calidad 80); si el servidor no tiene WebP, en PNG.
+- **Por qué:** una foto de celular de 2 MB pasa a pesar ~50–150 KB; el sitio carga rápido en datos móviles. GD corrige la rotación de las fotos de celular (EXIF) y al recodificar borra los datos EXIF (ubicación).
+- **Cambio respecto de la versión original:** antes era "sin redimensionar en el MVP"; se cambió porque GD no suma dependencias.
+- **Detalle:** las imágenes se guardan en `barbershops/{id}/logo-{aleatorio}.webp`; al reemplazar o quitar, la anterior se borra **después** de guardar los datos (si algo falla, queda la vieja).
+- **Memoria:** una imagen de 6000×6000 usa ~150 MB al procesarse; entra en el `memory_limit` del hosting. Verificar en el deploy (HU-23).
 
 ### D-19 — Alcance del MVP (2026-12-15)
 - **Decisión:** widget `<iframe>`, reprogramar y theming completo pasan a **v1.1**. Sin pagos ni señas. Solo un color principal + logo + portada.
@@ -145,6 +148,12 @@
 - **Email sincrónico:** por ahora se manda en el mismo request (como el de Fortify). Pasarlo a la cola `database` cuando esté el cron (D-13).
 - **Slugs reservados:** lista única en `config/barberia.php` (`reserved_slugs`); la usa la validación del alta y la va a usar la ruta pública `/{slug}` (HU-20). Si el slug viene vacío se arma con el nombre y se le suma `-2`, `-3`… si ya existe o está reservado; si lo escribe el superadmin, se valida tal cual (repetido o reservado = error).
 - **Suspender / activar** (HU-04, en parte) es un `PATCH` que invierte `is_active`; el bloqueo de login ya existía (HU-02).
+
+### D-26 — `storage:link` en Hostinger (2026-12-16)
+- **Situación:** según la documentación de Hostinger, en los planes Web y Cloud la función PHP `symlink()` viene **desactivada por defecto**, así que `php artisan storage:link` falla. Los planes Agency no admiten symlinks.
+- **Decisión (plan A):** en hPanel → Websites → Manage site → **PHP Configuration → PHP options**, sacar `symlink` de `disableFunctions`, y correr `php artisan storage:link`. Alternativa equivalente: crear el enlace por SSH con `ln -s` (no depende de la función PHP). Pasos en `docs/DEPLOY.md`.
+- **Plan B (si nada de lo anterior funciona):** apuntar el disco `public` a una carpeta real, `'root' => public_path('storage')` en `config/filesystems.php`, y no usar enlace. Es una línea: el código usa siempre `Storage::disk('public')` y las URLs se arman como `asset('storage/...')`. `public/storage` está en `.gitignore`, así que los deploys por Git no la pisan.
+- **Pendiente:** verificarlo en la cuenta real en el primer deploy (HU-23). Fuentes: hostinger.com/support/1583694 y hostinger.com/support/3212034.
 ---
 
 ## Pendientes

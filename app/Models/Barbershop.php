@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\UserRole;
 use Database\Factories\BarbershopFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -39,6 +40,17 @@ class Barbershop extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /** URL pública del logo (o null). Relativa al host del request: anda en la compu y en el celular. */
+    protected function logoUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->logo_path ? asset('storage/'.$this->logo_path) : null);
+    }
+
+    protected function coverUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->cover_path ? asset('storage/'.$this->cover_path) : null);
     }
 
     /** Dueño de la barbería (el que se crea en el alta, HU-03). */
